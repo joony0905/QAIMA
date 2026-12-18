@@ -1,285 +1,856 @@
 # QAIMA
 
-### Quantitative Automated Investment Managed Assistant
+**Quantitative Automated Investment Managed Assistant**
 
-QAIMA는 투자를 위한 흩어진 금융 정보들을 한 눈에 살펴보고 해석하기 힘들다는 문제점에서 시작되었습니다. 
+금융 시장 데이터, 기업 재무제표, 뉴스 감성분석, 정량적 위험 분석을 통합한 투자 분석 플랫폼입니다.
 
-이에 해당 문제를 해결하기 위해 데이터들을 종합적으로 수집하고 정제하여 사용자가 직관적으로 확인하고 
+개인 투자자가 여러 금융 데이터 제공처를 개별적으로 이용하지 않고, 기업의 내부 요인과 외부 시장 환경, 포트폴리오의 위험 구조를 하나의 서비스에서 분석할 수 있도록 개발했습니다.
 
-분석한 결과를 확인할 수 있도록 설계된 통합 분석 플랫폼입니다.
+![QAIMA 주요 화면](docs/media/overview.gif)
 
----
+[전체 시연 영상](https://www.youtube.com/watch?v=0Dcm3MYKPsI) · [시스템 아키텍처](#system-architecture) · [기술적 문제 해결](#engineering-deep-dive) · [ERD](docs/erd/overview.svg)
 
-공식 프로젝트 종료일: **2026.07.03** · 문서 갱신일: **2026.09.30**<br>
-
----
-
-현재 상태 
-- 주요 기능 구현 완료 (25/09/15 ~ 26/06/30)
-- 가배포 운영 완료 (26/07/01 ~ 26/08/31)
-- 통합 QA 진행 중 (26/09/01 ~ )
+- 경북대학교 소프트웨어학과 졸업프로젝트
+- 개발 기간: 2025.09.15 ~ 2026.06.30
+- 시험 운영 기간: 2026.07.01 ~ 2026.08.31
+- 현재 상태: 졸업프로젝트 종료
 
 ---
 
-[시연 영상](https://www.youtube.com/watch?app=desktop&v=0Dcm3MYKPsI&fbclid=PAT01DUAUppI1leHRuA2FlbQIxMABwZG9mAnNydGMGYXBwX2lkDzU2NzA2NzM0MzM1MjQyNwABp1mMZDmrp72zhSK6lf1GqYdNnQpZCVUo_UewBmu_MwXS0rPzCV8DFf8MiE6N_aem_HGQ2CRzbYGO8nGbg4J8Jew) <br><br>
-[설치 및 실행](docs/local-setup.md) · [API 명세](docs/api/openapi.json) · [ERD](docs/erd/README.md) · [최신 QA 기록](tests/QA_PROGRESS_2026-09-28.md) <br><br>
-[요구사항/기능/비기능 명세](https://atlantic-patch-55e.notion.site/Requirement-372c4ddb13128164ab7cc6a92b47833a?source=copy_link) <br><br>
-[공개정책문서](https://brainy-aunt-af7.notion.site/QAIMA-3909bf21767a8059b134f315baf74c71?pvs=74) <br><br>
-[예외처리 코드표](https://atlantic-patch-55e.notion.site/Error_Warning-372c4ddb13128168bb09cf872b74535d?pvs=74) <br><br>
-[Design](https://www.figma.com/design/r66MrSuebxKz9MSil5P1uM/%EC%A1%B8%ED%94%84-%EA%B3%BD%EC%84%B1%ED%98%84?node-id=0-1&t=yMCk5XaqUyhByQIG-1) <br><br>
-[개발기록](https://brainy-aunt-af7.notion.site/QAIMA-3eb9bf21767a809f8d8ac66344762409?source=copy_link)
+## Project Highlights
 
----
-
-## 1. 프로젝트 개요
-
-## QAIMA는 어떤 플랫폼인가요?
-
-QAIMA는 사용자가 투자에 대해 어려움을 느끼지 않도록
-
-다음과 같은 기능을 제공합니다:
-
-### 1. 기업 심층 분석
-  - 기업의 재무·사업 데이터를 종합적으로 분석해 핵심 내용을 요약하고,
-  - 수익성·성장성·안정성 등 주요 투자 지표를 한눈에 확인할 수 있도록 제공합니다.
-
-### 2. 외부 요인 및 비교 분석
-
-  - 기업의 가치는 내부 데이터만으로 결정되지 않습니다.
-  - 금리·환율·시장 환경 등 외부 지표를 함께 분석하고, 유사한 특성을 가진 기업들을 클러스터링하여 비교 분석을 제공합니다.
-  - 이를 통해 개별 기업의 성과뿐만 아니라 시장 내 상대적인 위치와 외부 환경에 따른 영향을 함께 파악할 수 있습니다.
-
-### 3. 포트폴리오 분석 및 리밸런싱
-
-  - 사용자가 보유한 종목과 비중을 입력하면 각 종목의 수익성과 리스크를 분석합니다.
-  - 기업 분석과 외부 요인 분석 결과를 포트폴리오 단위로 종합하여
-  - 자산 배분, 종목 집중도, 위험 수준 등 전체 포트폴리오의 상태를 진단합니다.
-
-  - 이후 사용자의 투자 성향과 위험 선호도를 바탕으로 포트폴리오 조정이 필요한 부분을 제시하고, 리밸런싱 방향을 제공합니다.
-
-### 4. 금융용어사전
-  - 어렵고 복잡한 금융 용어들을 한눈에 확인하기 위한 기능입니다.
-  - 해당 사전 기능은 각 기능 페이지와 연동되어, 그때그때마다 쉽게 찾아볼 수 있습니다.
----
-
-## 2. 전체 구성
-
-![QAIMA 시스템 구성도](docs/System_architecture.png)
-
-| 구성 | 담당하는 일 |
+| 구분 | 주요 내용 |
 |---|---|
-| React | 사용자 입력, 차트와 분석 결과 표시, 저장 리포트 조회, PDF 생성 |
-| Spring Boot | 인증과 권한, 데이터 조회·조립, 크레딧 차감·환불, 사용자 정보와 리포트 저장 |
-| FastAPI | 기술적 지표, 뉴스 감성, Peer Cluster, 포트폴리오 계산과 설명 생성 |
-| MySQL | 종목·시세·재무·사용자·리포트 등 영속 데이터 저장 |
-| Redis | 조회 결과와 분석 결과 재사용 |
-| Python 배치·Spring 스케줄러 | 외부 금융 데이터 수집·정제·적재 |
+| 비동기 아키텍처 | React Promise.all, Spring WebFlux, WebClient 기반 요청 동시 처리 |
+| 성능 검증 | 실측 API 지연시간 기반 Mock 실험에서 병렬 실행 처리시간 56.3% 감소 |
+| 금융 데이터 파이프라인 | 외부 금융 API 연동, 정기 배치, On-demand Backfill |
+| 데이터베이스 | MySQL 48개 테이블 및 Flyway 기반 스키마 변경 관리 |
+| 정량 분석 | CAPM, 공분산 행렬, Efficient Frontier, 제약조건 기반 포트폴리오 최적화 |
+| AI 분석 | 금융 뉴스 감성분석 및 정량 분석 결과의 자연어 설명 |
+| 장애 대응 | 외부 데이터 Fallback, 부분 실패 처리, 분석 실패 시 크레딧 환불 |
 
-주요 흐름은 브라우저가 Spring의 `/api/v1` API를 호출합니다. Spring이 필요한 데이터를 준비해 FastAPI에 전달하고, 분석 결과를 저장한 뒤 화면에 반환합니다.
+---
 
-공개 API와 React 타입은 `camelCase`, Spring과 FastAPI 사이의 분석 계약은 `snake_case`를 사용합니다. 
-FastAPI의 성공 분석 payload를 공개 응답 형식으로 감싸는 책임은 Spring에 두었습니다.
+## Main Features
 
-- [OpenAPI JSON](docs/api/openapi.json)
-- [정적 Swagger HTML](docs/api/index.html)
+### Feature 1. Stock Analysis
 
-<details>
-<summary>Spring Architecture</summary>
+기업의 가격 데이터, 기술적 지표, 재무제표를 기반으로 개별 종목의 내부 요인을 분석합니다.
 
-![Spring 내부 구조](docs/Spring_architecture.png)
+#### 종목 검색 및 차트
 
-Controller는 요청과 응답을 다루고, Service는 데이터 조립과 분석 흐름을 담당합니다. 외부 제공처 호출은 Client, DB 접근은 Repository로 나눴습니다. 
-WebFlux와 JPA를 함께 사용하며, 블로킹 작업을 분리하는 경로를 두고 있습니다.
+![종목 검색 → 삼성전자 선택 → 가격 차트와 투자지표 조회](docs/media/stock-search-chart.gif)
 
-</details>
+- 국내·해외 종목 검색
+- 주가 OHLCV 및 거래량 조회
+- 일봉·주봉·월봉 등 가격 시계열 시각화
+- 데이터 부족 시 외부 금융 API를 통한 조회 및 보강
 
-## 3. 실행 화면
+#### 기술적 지표 분석
 
-[시연 영상 참조](https://www.youtube.com/watch?app=desktop&v=0Dcm3MYKPsI&fbclid=PAT01DUAUppI1leHRuA2FlbQIxMABwZG9mAnNydGMGYXBwX2lkDzU2NzA2NzM0MzM1MjQyNwABp1mMZDmrp72zhSK6lf1GqYdNnQpZCVUo_UewBmu_MwXS0rPzCV8DFf8MiE6N_aem_HGQ2CRzbYGO8nGbg4J8Jew)
+![EMA·Bollinger Bands·Stochastic 보조지표가 표시된 분석 차트](docs/media/technical-indicators.png)
 
-## 4. 주요 기능
+- EMA 20/60/120
+- Bollinger Bands
+- Stochastic Oscillator
+- 가격 및 기술적 지표를 활용한 정량 분석
 
-### 4.1. Feature 1 — 종목 심층 분석
+#### 재무제표 및 밸류에이션
 
-종목을 검색한 뒤 가격과 거래량, 재무 정보, 시장 스냅샷을 함께 확인합니다. 가격 차트에는 **EMA, Bollinger Band, Stochastic**을 계산해 표시하고, 선택한 기간의 데이터를 바탕으로 설명을 제공합니다.
+▶ [시연 영상 3:50](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=230s)
 
-종목 검색 → 가격·재무 조회 → 분석 기간 선택 → 분석 결과 확인 → 리포트 저장·PDF 순서로 사용할 수 있습니다. 관심종목에 추가한 종목은 다시 찾아보기 쉽도록 별도로 관리합니다.
+- 매출액, 영업이익, 당기순이익
+- 자산, 부채, 자기자본
+- EPS, BPS, ROE, PER, PBR
+- 재무 데이터와 시장 가격을 결합한 밸류에이션 계산
 
-### 4.2. Feature 2 — 외부 요인 분석
+#### 분석 리포트
 
-기업을 둘러싼 환경을 살펴보는 기능입니다. 산업 지수, 금리·환율·채권, 투자자 수급, 공매도와 관련 뉴스를 모아 종합적으로 확인합니다.
+![분석 기간 선택 → 분석 실행 → 시각화 결과와 자연어 설명 리포트](docs/media/stock-analysis-report.gif)
 
-**Peer Cluster**에서는 다른 종목과의 상대 성과, 수익률 상관, 유동성·변동성 유사도, 선행·후행 관계를 비교합니다. 뉴스는 종목과 관련된 기사를 수집하고, 로컬 감성 모델로 부정·중립·긍정 확률을 계산합니다. 뉴스 감성 점수의 범위는 수집한 관련 기사 집합입니다.
+가격과 재무 데이터를 분석 엔진으로 전달하여 정량 분석 결과와 자연어 설명을 생성합니다. 분석 결과는 사용자별 리포트로 저장하고 재조회할 수 있습니다.
 
-여러 원천이 함께 들어오는 기능이라 일부 데이터만 없는 상황도 생깁니다. 정상적으로 확보한 결과를 유지하면서 부족한 항목을 경고로 안내한 뒤, 만약 장애가 발생한 부분은 부분 credit 환불합니다.
+---
 
-### 4.3. Feature 3 — 포트폴리오 분석
+### Feature 2. Market Intelligence
 
-보유종목과 현금, 분석 기간, 위험 성향을 입력하면 현재 포트폴리오의 수익과 위험을 계산합니다. 자산별 변동성과 상관관계뿐 아니라 **각 종목이 전체 위험에 얼마나 기여하는지**도 확인할 수 있습니다.
+기업의 내부 재무 상태뿐 아니라 산업, 거시경제, 투자자 수급, 공매도, 뉴스 등 외부 환경을 분석합니다.
 
-| 비교 결과 | 의미 |
+#### 산업 및 피어 그룹 분석
+
+![종목 관련 산업지수와 거시 지표 추이](docs/media/industry-index.gif)
+
+▶ [피어 그룹 결과 9:19](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=559s)
+
+- 종목별 산업 분류
+- 산업지수 및 개별 종목 가격 비교
+- 동일 산업 내 유사 기업 탐색
+- 가격, 거래대금, 변동성 기반 피어 그룹 구성
+
+#### 거시경제 및 시장 수급 분석
+
+▶ [시연 영상 7:23](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=443s) · ▶ [수급 분석 결과 9:16](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=556s)
+
+- 국내외 기준금리
+- 환율 및 국채금리
+- 외국인·기관 투자자 매매 동향
+- 공매도 거래량, 거래대금 및 비율
+
+#### 금융 뉴스 감성분석
+
+▶ [감성분석 모델 설명 9:41](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=581s)
+
+- 종목 관련 뉴스 수집
+- 기사 본문 추출
+- 금융 뉴스 감성분석
+- 기사별 감성 점수 및 종목별 분석 결과 제공
+
+#### 외부 요인 종합 분석
+
+▶ [시연 영상 9:16](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=556s)
+
+여러 금융 데이터 소스의 분석 결과를 통합하여 산업 환경과 시장 요인이 선택 종목에 미치는 영향을 설명합니다.
+
+Feature 2에서 발생하는 다수의 독립적인 데이터 조회는 React의 Promise.all과 Spring WebFlux 기반 비동기 구조를 통해 동시 처리하도록 설계했습니다.
+
+---
+
+### Feature 3. Portfolio Optimization
+
+현대 포트폴리오 이론과 자산가격결정모형(CAPM)을 기반으로 사용자의 자산 구성, 기대수익률, 위험 구조를 분석합니다.
+
+#### 포트폴리오 구성 및 저장
+
+▶ [시연 영상 10:55](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=655s)
+
+- 종목별 보유수량 및 평균 매입가 입력
+- 현금 자산 관리
+- 종목별 평가금액 및 투자 비중 계산
+- 사용자 포트폴리오 저장 및 재조회
+
+#### 포트폴리오 위험 분석
+
+![포트폴리오 분석 실행 → 변동성 기반 분석 → 관측 탭과 효율적 투자선](docs/media/portfolio-analysis.gif)
+
+- 기대수익률 및 변동성 계산
+- 종목 간 공분산 및 상관관계 분석
+- CAPM 기반 시장 민감도 분석
+- 종목별 위험 기여도 산출
+
+포트폴리오의 기대수익률과 위험은 다음과 같이 계산합니다.
+
+$$
+E(R_p) = \mathbf{w}^{T}\boldsymbol{\mu}
+$$
+
+$$
+\sigma_p = \sqrt{\mathbf{w}^{T}\Sigma\mathbf{w}}
+$$
+
+여기서 $\mathbf{w}$는 자산별 투자 비중, $\boldsymbol{\mu}$는 기대수익률 벡터, $\Sigma$는 자산 수익률의 공분산 행렬입니다.
+
+#### Efficient Frontier 및 자산배분
+
+▶ [시연 영상 12:13](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=733s) (위 GIF 후반부에도 포함)
+
+사용자의 투자 성향과 제약조건을 반영하여 여러 포트폴리오를 비교합니다.
+
+- Minimum Variance Portfolio
+- Maximum Sharpe Portfolio
+- Target Volatility Portfolio
+- Utility Optimal Portfolio
+- Efficient Frontier
+- Capital Allocation Line
+
+#### 투자 성향 기반 분석
+
+▶ [시연 영상 10:59](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=659s)
+
+사용자의 위험 감내 수준을 목표 변동성과 위험회피계수에 반영해 정량 분석 결과를 구성합니다.
+
+---
+
+### Feature 4. Financial Dictionary
+
+투자 분석 과정에서 사용되는 금융·경제 용어를 설명하는 금융 용어 사전입니다.
+
+▶ [시연 영상 3:17](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=197s)
+
+---
+
+### Common Features
+
+▶ [로그인 및 분석 실행 4:03](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=243s)
+
+- 회원가입 및 로그인
+- JWT 기반 인증
+- OAuth2 소셜 로그인
+- 사용자 투자 성향 관리
+- 크레딧 차감 및 환불
+- 사용자별 분석 리포트 저장
+- PDF 리포트 다운로드
+- 다국어 인터페이스
+
+---
+
+## System Architecture
+
+![System Architecture](docs/System_architecture.png)
+
+QAIMA는 웹 애플리케이션, 금융 데이터 처리 서버, 정량 분석 서버를 분리하여 구성했습니다.
+
+| Component | Responsibility |
 |---|---|
-| 현재 포트폴리오 | 입력한 종목·현금 비중의 수익과 위험 |
-| 최소분산 | 위험자산만으로 구성한 최소분산 포트폴리오 |
-| 최대 샤프 | 위험자산만으로 구성한 최대 샤프 포트폴리오 |
-| 위험배분 | 최대 샤프 위험자산 포트폴리오와 현금을 조합한 결과 |
-| 효용 최대 | 현금·종목 비중 제약 안에서 효용을 직접 최대화한 결과 |
+| React | 사용자 인터페이스, 금융 데이터 시각화, 비동기 API 요청 |
+| Spring Boot | 인증, 금융 데이터 조회, 비즈니스 로직, 분석 요청 오케스트레이션 |
+| FastAPI | 정량 분석, 포트폴리오 최적화, 뉴스 감성분석 |
+| MySQL | 금융 시계열, 재무제표, 사용자 및 분석 데이터 저장 |
+| Redis | 금융 데이터 및 분석 결과 캐싱 |
+| Python Batch | 금융 데이터 수집, 전처리 및 대량 적재 |
+| External APIs | 금융 시장 데이터, 기업 정보, 뉴스 등 외부 데이터 제공 |
 
-효율적 경계와 CAPM 결과를 함께 보여주고, 위험 성향과 현금 한도에 따라 결과가 어떻게 달라지는지 비교합니다. 재무·기술·뉴스·상관·산업 정보를 반영하는 **오버레이**도 제공합니다. 오버레이는 보조 관측에 따른 민감도 비교이며, 실제 매매를 지시하는 추천 비중으로 해석하지 않습니다.
+### Backend Layered Architecture
 
-### 4.4. Feature 4 — 경제·금융 용어 사전
+```mermaid
+flowchart TD
+    Client[React Client] --> Controller[API Controller]
+    Controller --> Service[Service Layer]
 
-금융 용어를 검색하고 정의와 공식 설명을 확인하는 기능입니다. 자동완성과 별칭 검색을 지원하며, 분석 화면과 설명문에서도 관련 용어를 찾아볼 수 있도록 연결했습니다.
+    Service --> Repository[Repository Layer]
+    Service --> External[External API Client]
+    Service --> Cache[Redis Cache]
+    Service --> Analysis[FastAPI Analysis Engine]
 
-### 4.5. 공통 기능
+    Repository --> MySQL[(MySQL)]
+    External --> Providers[Financial Data Providers]
+```
 
-- 이메일 인증 기반 회원가입·로그인, Google·Kakao·Naver OAuth
-- 내정보, 투자 지식 수준과 위험 성향 설정
-- 관심종목, 기본 포트폴리오 저장
-- 분석 비용 확인, 크레딧 사용 내역
-- 분석 당시 요청·결과를 담은 리포트 저장과 재조회, PDF 내보내기
-- 한국어·영어 화면과 설명 수준 선택
+API Controller는 요청 검증과 응답 구성을 담당하며, Service 계층에서 금융 데이터 조회 및 분석 흐름을 조립합니다.
 
-리포트는 분석 당시의 결과를 JSON snapshot으로 저장합니다. PDF는 화면에서 렌더링해 생성합니다. 사용자별 리포트에는 7일 보관·정리 로직이 있으므로 장기 보관할 자료는 PDF로 따로 보관하는 흐름입니다.
+외부 금융 데이터 제공처별 인터페이스는 External Client 계층에서 분리하여 동일한 서비스 로직에서 여러 데이터 제공처를 활용할 수 있도록 구성했습니다.
 
-## 5. 데이터와 데이터베이스
+---
 
-| 출처·경로 | 프로젝트에서 사용하는 데이터 |
+## Engineering Deep Dive
+
+### 1. Multi-layer Asynchronous Architecture
+
+#### Problem
+
+하나의 금융 분석 화면을 구성하기 위해서는 종목 정보, 가격 시계열, 재무제표, 산업지수, 기준금리, 공매도, 투자자 수급, 뉴스 등 여러 데이터 소스에 접근해야 합니다.
+
+특히 Feature 2는 다수의 내부 API를 호출하므로 독립적인 요청을 순차적으로 처리할 경우 각 요청의 대기시간이 누적됩니다.
+
+또한 외부 금융 API 및 분석 서버의 응답을 기다리는 동안 서버의 요청 처리 스레드가 점유되는 문제를 고려해야 했습니다.
+
+#### Architecture
+
+프론트엔드의 요청 동시 처리와 백엔드의 논블로킹 I/O를 함께 고려하여 다계층 비동기 구조를 적용했습니다.
+
+```mermaid
+flowchart TD
+    React[React - Promise.all]
+
+    React --> A[종합 분석 API]
+    React --> B[공매도 시계열 API]
+    React --> C[기준금리 시계열 API]
+
+    A --> Spring[Spring WebFlux]
+    B --> Spring
+    C --> Spring
+
+    Spring --> Reactor[Mono / Flux]
+
+    Reactor --> WebClient[WebClient]
+    Reactor --> Blocking[boundedElastic]
+    Reactor --> Redis[ReactiveRedisTemplate]
+
+    WebClient --> External[External Financial APIs]
+    WebClient --> FastAPI[FastAPI Analysis Engine]
+
+    Blocking --> JPA[JPA / Hibernate]
+    JPA --> MySQL[(MySQL)]
+    Redis --> RedisDB[(Redis)]
+```
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Frontend | Promise.all | 독립적인 HTTP 요청 동시 실행 |
+| API Server | Spring WebFlux | 논블로킹 기반 HTTP 요청 처리 |
+| Service | Mono.zip, Flux | 독립 데이터 조회 결과 조합 |
+| External Client | WebClient | 외부 시스템과 논블로킹 HTTP 통신 |
+| Persistence | boundedElastic | JPA 블로킹 작업 격리 |
+| Cache | ReactiveRedisTemplate | 리액티브 캐시 접근 |
+
+#### Frontend Request Composition
+
+React에서는 서로 의존하지 않는 요청을 Promise.all로 구성했습니다.
+
+```typescript
+const [result, shortSellingSeries, baseRateSeries] =
+    await Promise.all([
+        fetchFeature2Analysis(...),
+        fetchFeature2ShortSellingSeries(...),
+        fetchFeature2BaseRateSeries(...)
+    ]);
+```
+
+각각의 요청을 순차적으로 기다리지 않고 동시에 진행함으로써 화면 구성에 필요한 전체 대기시간을 줄이는 구조입니다.
+
+관련 구현: [Feature2MockPage.tsx](frontend/src/pages/Feature2MockPage.tsx)
+
+#### Backend Reactive Composition
+
+Spring에서는 독립적인 금융 데이터 조회 결과를 Reactor의 Mono.zip을 통해 조합합니다.
+
+```java
+return Mono.zip(
+    krBaseRate,
+    usFedFunds,
+    usdKrw,
+    krBondYields,
+    usBondYields
+).map(tuple -> {
+    // Assemble macroeconomic data
+});
+```
+
+외부 API 및 FastAPI와의 통신은 WebClient 기반 논블로킹 체인으로 구성했습니다.
+
+관련 구현: [Feature2CardService.java](backend/src/main/java/com/qaima/service/feature2/Feature2CardService.java)
+
+---
+
+### 2. Blocking I/O Isolation & Transaction Management
+
+#### Problem
+
+Spring WebFlux를 사용하더라도 JPA와 JDBC는 기본적으로 블로킹 방식으로 동작합니다.
+
+초기 구현에서는 JPA 기반 조회를 리액티브 흐름에 직접 결합하는 과정에서 이벤트 루프의 블로킹 문제와 트랜잭션 실행 시점의 불일치를 발견했습니다.
+
+Mono를 반환하는 메서드의 실행 시점과 실제 JPA 작업이 수행되는 구독 시점이 다르기 때문에 기존 명령형 트랜잭션 방식으로는 의도한 트랜잭션 경계를 보장하기 어려웠습니다.
+
+#### Design Alternatives
+
+| Architecture | Advantages | Trade-offs |
+|---|---|---|
+| Spring MVC + JPA | 단순한 실행 모델과 기존 ORM 활용 | 블로킹 외부 I/O 대기 중 스레드 점유 |
+| WebFlux + R2DBC | 데이터베이스까지 리액티브 흐름 구성 가능 | 기존 영속 계층 변경 및 학습 비용 |
+| WebFlux + JPA | 기존 ORM 유지 및 논블로킹 HTTP 통신 | 블로킹 작업 격리와 트랜잭션 경계 관리 필요 |
+
+프로젝트의 개발 기간과 기존 JPA 기반 데이터 모델을 고려하여 WebFlux와 JPA를 함께 사용하는 방식을 선택했습니다.
+
+#### Solution
+
+JPA 및 기타 블로킹 작업을 별도의 boundedElastic 스케줄러에서 실행하도록 공통 유틸리티를 구성했습니다.
+
+```java
+public final class Blocking {
+
+    public static <T> Mono<T> call(Callable<T> task) {
+        return Mono.fromCallable(task)
+                .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    public static Mono<Void> run(Runnable task) {
+        return Mono.fromRunnable(task)
+                .subscribeOn(Schedulers.boundedElastic())
+                .then();
+    }
+}
+```
+
+트랜잭션이 필요한 복수의 데이터베이스 작업은 하나의 블로킹 실행 단위에서 TransactionTemplate 또는 동기 트랜잭션 메서드를 활용하도록 설계했습니다.
+
+```java
+return Blocking.call(() ->
+    transactionTemplate.execute(status -> {
+        // Atomic database operations
+        return result;
+    })
+);
+```
+
+블로킹 작업을 격리하면서 외부 HTTP 및 리액티브 캐시 접근은 가능한 범위에서 논블로킹 흐름으로 유지했습니다.
+
+이 구조는 데이터베이스까지 완전히 논블로킹으로 전환한 시스템이 아니라, 블로킹 작업과 논블로킹 작업의 실행 경계를 구분한 혼합형 리액티브 아키텍처입니다.
+
+[상세 WebFlux 및 Blocking 작업 정책](policy/bounded.md)
+
+---
+
+### 3. Performance Benchmark
+
+#### Experiment
+
+Feature 2의 요청 병렬화 효과를 확인하기 위해 실제 API 응답시간을 측정하고, 측정값을 기반으로 순차 실행과 병렬 실행을 비교했습니다.
+
+#### Experimental Setup
+
+| Item | Configuration |
 |---|---|
-| KIS·Marketstack | 종목 정보, 가격·거래량 등의 조회·수집 경로 |
-| OpenDART·SEC EDGAR | 기업 정보, 발행주식수, 미국 기관 보유 공시 등 |
-| 한국은행 ECOS·FRED | 금리·채권·환율 등 거시 지표 |
-| KRX·FINRA | 공매도 관련 데이터 |
-| Yahoo Finance | 포트폴리오 계산용 수정종가 |
-| Naver 뉴스·기사 원문 | 관련 뉴스와 감성 분석 입력 |
-| CSV·수동 매핑 | 재무·공매도·용어 사전·종목 분류 보완 |
+| 대상 종목 | 삼성전자(005930) |
+| 대상 API | Feature 2 내부 API 12개 |
+| 개별 API 측정 | API별 5회, 총 60회 |
+| Mock Delay | 각 API의 실측 평균 응답시간 |
+| 순차 실행 | 3회 |
+| 병렬 실행 | 3회 |
 
-출처마다 지원 시장, 데이터 주기와 단위가 다릅니다. 특히 국내외 공매도처럼 서로 다른 의미의 데이터를 같은 비율로 취급하지 않도록 확인이 필요합니다. 위 표는 구현된 연동 경로이며, 모든 시장·기간의 데이터 수집이 완료됐다는 뜻은 아닙니다.
+#### Individual API Latency
 
-스키마 변경은 Flyway로 관리합니다. **V1~V51 기준 47개 테이블, 570개 컬럼, 41개 외래키**로 구성되어 있습니다.
+| API | Average Latency |
+|---|---:|
+| Macro Rates Series | 1,467.4ms |
+| Macro Rates | 1,397.0ms |
+| Related Stocks | 295.0ms |
+| Stock Lookup | 48.7ms |
+| Other APIs | 약 8~25ms |
 
-[![QAIMA 데이터베이스 요약](docs/erd/overview.svg)](docs/erd/overview.svg)
+#### Benchmark Result
 
-[영역별 상세 ERD](docs/erd/README.md) · [전체 ERD](docs/erd/full.svg) · [DBML 원본](docs/erd/qaima_flyway_v51.dbml)
+| Metric | Result |
+|---|---:|
+| 전체 API 평균 지연시간 합계 | 3,339.7ms |
+| 가장 느린 API의 평균 지연시간 | 1,467.4ms |
+| Mock 병렬 실행 처리시간 감소율 | **56.3%** |
 
-Redis에는 조회·분석 결과를 저장해 재사용합니다. 최근 결과를 사용할지 새로 분석할지에 따라 원천 캐시 확인과 비용 계산이 달라집니다. 세부 규칙은 [캐시 정책](policy/cache_policy.md)과 [ETL 정책](policy/ETL_POLICY.md)에 정리했습니다.
+![Feature 2 내부 API 12개의 순차·병렬 실행 비교 실험 결과](docs/media/parallel-benchmark.png)
 
-## 6. 디렉터리 구조와 주요 기술
+▶ [성능 비교 실험 발표 영상 10:23](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=623s)
+
+독립적인 요청을 동시 처리하면 이상적으로는 각 요청의 지연시간 합계가 아닌 가장 오래 걸리는 요청의 지연시간에 가까워집니다.
+
+실험 결과에서도 실제 API의 평균 지연시간을 기반으로 구성한 Mock 환경에서 요청 병렬화를 통해 전체 처리시간이 56.3% 감소했습니다.
+
+#### Limitations
+
+- 실제 API 측정값을 활용한 Mock 기반 요청 병렬화 실험입니다.
+- 실제 운영 환경의 End-to-End 응답시간 개선율을 의미하지 않습니다.
+- Spring MVC와 Spring WebFlux 자체의 서버 처리 성능을 직접 비교한 실험은 아닙니다.
+- 서버 처리량, CPU·메모리 사용량, Tail Latency에 대한 별도의 부하 검증이 필요합니다.
+
+---
+
+### 4. External API Failure Isolation
+
+#### Problem
+
+QAIMA는 여러 외부 금융 데이터 제공처와 분석 서버를 활용합니다.
+
+특정 외부 API의 응답 지연 또는 장애가 전체 금융 분석 요청의 실패로 이어질 가능성이 존재합니다.
+
+#### Solution
+
+데이터 제공처별 클라이언트를 분리하고, 외부 조회 실패 시 대체 가능한 데이터 제공처 또는 기존 저장 데이터를 활용할 수 있도록 Fallback 구조를 설계했습니다.
+
+```mermaid
+flowchart TD
+    Request[Financial Data Request] --> DB[(MySQL)]
+    DB --> Check{Data Available and Valid?}
+
+    Check -->|Yes| Response[Return Data]
+    Check -->|No| KIS[KIS API]
+
+    KIS -->|Success| Save[Store Missing Data]
+    KIS -->|Failure| Marketstack[Marketstack API]
+
+    Marketstack -->|Success| Save
+    Marketstack -->|Failure| Degraded[Existing Data or Error Response]
+
+    Save --> Response
+    Degraded --> Response
+```
+
+데이터 종류와 조회 경로에 따라 실제 Fallback 순서 및 데이터 제공처는 달라질 수 있습니다.
+
+보조 데이터 조회 실패 시 가능한 분석 결과를 유지하고, 핵심 분석을 수행할 수 없는 경우 명시적인 오류 응답을 반환하는 방향으로 설계했습니다.
+
+또한 QA 과정에서 백엔드가 정상적으로 분석을 완료하더라도 프론트엔드 Promise.all의 fail-fast 특성으로 인해 보조 API의 실패가 전체 화면의 실패로 전파될 수 있음을 확인했습니다.
+
+이를 통해 장애 격리는 개별 서버에만 적용되는 정책이 아니라 프론트엔드의 결과 조립 과정까지 고려해야 한다는 점을 확인했습니다.
+
+[Feature 2 브라우저 장애 검증 기록](frontend/tests/browser-feature2-server.md)
+
+---
+
+### 5. Financial Data Pipeline & On-demand Backfill
+
+QAIMA는 외부 금융 데이터를 정기적으로 수집하는 배치 작업과 사용자 요청에 따라 필요한 데이터를 보강하는 조회 기반 Backfill 구조를 함께 사용합니다.
+
+```mermaid
+flowchart LR
+    Providers[Financial Data Providers] --> Batch[Scheduled Batch]
+    Batch --> Transform[Data Normalization]
+    Transform --> MySQL[(MySQL)]
+
+    User[User Request] --> Service[Financial Data Service]
+    Service --> MySQL
+    Service --> Check{Missing or Stale Data?}
+    Check -->|Yes| Providers
+    Check -->|No| Result[Analysis Input]
+    MySQL --> Result
+```
+
+#### Data Collection
+
+- 종목 마스터 및 거래소 정보
+- 주가 OHLCV
+- 시장·산업 지수
+- 재무제표
+- 발행주식수
+- 공매도
+- 투자자별 매매 동향
+- 금리 및 환율
+- 금융 뉴스
+
+#### Data Processing
+
+- 데이터 제공처별 응답 형식 정규화
+- 종목 코드 및 거래소 매핑
+- 데이터 중복 방지
+- UPSERT 기반 적재
+- 조회 기간 및 데이터 최신성 검사
+- 누락 데이터 보강
+- 데이터 출처 및 품질 경고 관리
+
+#### Data Sources
+
+| Source | Data |
+|---|---|
+| KIS Open API | 국내외 주가, 종목 정보, 산업지수, 투자자 수급 |
+| Marketstack | 해외 금융 시장 데이터 및 가격 조회 Fallback |
+| OpenDART | 국내 기업 공시, 재무제표 및 발행주식수 관련 데이터 |
+| KRX | 국내 공매도 데이터 |
+| BOK ECOS | 국내 금리 및 거시경제 지표 |
+| FRED | 미국 금리 및 거시경제 지표 |
+| Yahoo Finance | 포트폴리오 분석용 가격 및 수정종가 |
+| SEC / FINRA | 미국 기업 및 시장 관련 데이터 |
+| News APIs | 기업 관련 금융 뉴스 |
+
+---
+
+### 6. Financial Data Integrity
+
+금융 데이터를 활용한 분석에서는 데이터 종류에 따라 서로 다른 기록 주기와 공개 시점을 고려해야 합니다.
+
+주가는 거래일 단위로 기록되지만 재무제표는 분기·연간 단위로 작성되며, 실제 이용 가능한 시점은 결산일이 아닌 공시 접수일에 따라 달라집니다.
+
+#### Valuation
+
+시장 가격과 재무제표 데이터를 결합하여 밸류에이션 지표를 동적으로 계산합니다.
+
+$$
+PER = \frac{Price}{EPS}
+$$
+
+$$
+PBR = \frac{Price}{BPS}
+$$
+
+이 과정에서 다음 요소의 정합성을 고려합니다.
+
+- 연결·별도 재무제표 구분
+- 공시된 기본주당이익과 추정 EPS의 차이
+- 지배주주 귀속 순이익 및 자기자본
+- 보통주와 우선주를 포함한 주식수 산정 정책
+- 주가 기준일과 재무제표 공시 시점
+
+확인되지 않은 재무 정보는 임의 추정값으로 채우지 않고 미보유 상태로 처리합니다.
+
+---
+
+### 7. Portfolio Optimization Engine
+
+포트폴리오 분석은 Spring Boot에서 금융 데이터를 조립하고 FastAPI에서 수치 계산을 수행하는 구조로 분리했습니다.
+
+```mermaid
+flowchart TD
+    A[Portfolio Holdings] --> B[Spring Data Assembly]
+
+    B --> C[Stock Price Series]
+    B --> D[Benchmark Series]
+    B --> E[Risk-free Rate]
+    B --> F[Investor Risk Profile]
+
+    C --> G[FastAPI Analysis]
+    D --> G
+    E --> G
+    F --> G
+
+    G --> H[Return Normalization]
+    H --> I[Expected Return Estimation]
+    H --> J[Covariance Estimation]
+
+    I --> K[Constrained Optimization]
+    J --> K
+
+    K --> L[Efficient Frontier]
+    K --> M[Optimal Portfolios]
+    K --> N[Risk Contribution]
+
+    L --> O[Analysis Report]
+    M --> O
+    N --> O
+```
+
+#### Expected Return
+
+CAPM을 기반으로 시장 위험에 대한 민감도와 무위험수익률을 반영합니다.
+
+$$
+E(R_i) = R_f + \beta_i \cdot ERP
+$$
+
+#### Minimum Variance Portfolio
+
+$$
+\min_{\mathbf{w}} \mathbf{w}^{T}\Sigma\mathbf{w}
+$$
+
+#### Maximum Sharpe Portfolio
+
+$$
+\max_{\mathbf{w}}
+\frac{\mathbf{w}^{T}\boldsymbol{\mu}-R_f}
+{\sqrt{\mathbf{w}^{T}\Sigma\mathbf{w}}}
+$$
+
+#### Utility Optimal Portfolio
+
+$$
+\max_{\mathbf{w}}
+\left(
+\mathbf{w}^{T}\boldsymbol{\mu}
+-\frac{A}{2}\mathbf{w}^{T}\Sigma\mathbf{w}
+\right)
+$$
+
+최적화 과정에는 투자 비중 합계, 개별 자산 비중 상한, 현금 비중 및 사용자 위험 성향 등의 제약조건을 적용합니다.
+
+또한 가격 데이터의 공통 거래일, 결측률, 표본 수를 검증하여 분석 입력의 일관성을 확보하도록 구성했습니다.
+
+---
+
+### 8. AI Analysis Pipeline
+
+QAIMA의 AI 분석은 정량 분석과 자연어 설명의 역할을 구분하여 구성했습니다.
+
+```mermaid
+flowchart LR
+    Data[Financial Data] --> Quant[Quantitative Analysis]
+    News[Financial News] --> Sentiment[Sentiment Model]
+
+    Quant --> Context[Structured Analysis Results]
+    Sentiment --> Context
+
+    Context --> Explain[Natural Language Explanation]
+    Explain --> Report[Analysis Report]
+```
+
+기업 재무 데이터, 기술적 지표, 포트폴리오 위험 등의 핵심 수치는 정량 계산 엔진에서 산출합니다.
+
+금융 뉴스는 감성분석 모델을 통해 분석하고, 자연어 설명 기능은 구조화된 분석 결과를 사용자가 이해할 수 있는 형태로 전달합니다.
+
+자연어 설명이 실패하더라도 정량 분석 결과를 활용할 수 있도록 결정론적 설명과 부분 응답 정책을 구성했습니다.
+
+---
+
+### 9. Analysis Transaction & Credit Management
+
+분석 요청은 사용자 인증, 크레딧 차감, 외부 분석 서버 호출, 결과 저장 등 여러 단계로 구성됩니다.
+
+외부 HTTP 통신 전체를 하나의 장시간 데이터베이스 트랜잭션으로 구성하지 않고, 원자성이 필요한 데이터베이스 작업과 외부 분석 작업의 경계를 분리했습니다.
+
+```mermaid
+flowchart TD
+    A[Analysis Request] --> B[Authentication]
+    B --> C[Credit Deduction]
+    C --> D[Data Assembly]
+    D --> E[Analysis Engine]
+
+    E -->|Success| F[Save Report]
+    E -->|Failure| G[Credit Refund]
+
+    F --> H[Return Analysis Result]
+    G --> I[Return Error]
+```
+
+분석 실패 시 사용자에게 크레딧을 환불하고, 성공한 분석 결과는 사용자별 리포트로 저장합니다.
+
+부분 실패와 저장 실패는 각각의 처리 정책에 따라 구분하며, 기존 QA 문서에는 확인된 예외 처리의 한계와 개선 과제를 기록했습니다.
+
+---
+
+## Database Design
+
+![ERD](docs/erd/overview.svg)
+
+금융 데이터, 사용자 데이터, 분석 결과를 관계형 데이터베이스로 구성했습니다.
+
+주요 도메인은 다음과 같습니다.
+
+| Domain | Responsibility |
+|---|---|
+| Stock & Exchange | 종목 및 거래소 정보 |
+| Price & Indicator | 주가 시계열 및 기술적 지표 |
+| Financial | 재무제표 및 시장 스냅샷 |
+| Industry | 산업 분류 및 산업지수 |
+| Market Data | 공매도, 투자자 수급, 금리, 환율 |
+| User & Auth | 사용자, 인증 및 세션 |
+| Portfolio | 사용자 포트폴리오 구성 |
+| Report | 분석 결과 및 리포트 |
+| Credit | 크레딧 잔액 및 거래 이력 |
+
+데이터베이스 스키마 변경은 Flyway를 통해 버전 관리합니다.
+
+[전체 ERD](docs/erd/overview.svg)
+
+---
+
+## Tech Stack
+
+| Category | Technology |
+|---|---|
+| Language | Java 17, Python, TypeScript, SQL |
+| Backend | Spring Boot 3.2.5, Spring WebFlux, Spring Data JPA |
+| Analysis | FastAPI, NumPy, Pandas, SciPy |
+| Frontend | React, TypeScript, Vite |
+| Database | MySQL, H2 |
+| Cache | Redis, ReactiveRedisTemplate |
+| Security | Spring Security, JWT, OAuth2 |
+| Database Migration | Flyway |
+| HTTP Client | WebClient |
+| API Documentation | Swagger, OpenAPI |
+| Version Control | Git, GitHub |
+
+---
+
+## Testing & Verification
+
+프로젝트의 기능 및 데이터 처리 경로를 검증하기 위해 단위 테스트, API 테스트, 브라우저 통합 검증을 수행했습니다.
+
+주요 검증 대상은 다음과 같습니다.
+
+- 금융 데이터 조회 및 Fallback
+- 기술적 지표 계산
+- 재무 데이터 처리
+- 포트폴리오 기대수익률 및 위험 계산
+- 포트폴리오 최적화 제약조건
+- 인증 및 사용자 권한
+- 크레딧 차감과 환불
+- 외부 API 장애 및 부분 실패
+- 분석 리포트 저장
+- 브라우저 렌더링 및 PDF 다운로드
+
+확인된 기존 결함과 미검증 범위는 별도의 QA 문서에 기록합니다.
+
+- [Verification](docs/verification.md)
+- [Findings](docs/findings.md)
+- [QA Progress](tests/QA_PROGRESS_2026-09-28.md)
+
+---
+
+## Project Structure
 
 ```text
-qaima/
-├── frontend/       # React 화면, API 연결, 차트·리포트·PDF
-├── backend/        # Spring API, 인증, 데이터 조립, 저장·배치
-├── analysis/       # FastAPI, 정량 계산, 뉴스 추론, 설명 생성
-├── batch/          # Python 데이터 수집·적재 작업
-├── sentiment_lab/  # 뉴스 감성 모델 전처리·학습·평가
-├── data/           # CSV 입력과 분류·매핑 자료
-├── docs/           # 아키텍처, API, ERD, 실행 안내
-├── policy/         # 인증·계약·분석·캐시·ETL 정책
-└── tests/          # 통합 QA, 격리 인프라 실행, 누적 기록
+QAIMA/
+├── backend/       # Spring Boot application
+├── analysis/      # FastAPI analysis engine
+├── frontend/      # React web application
+├── batch/         # Financial data collection and ETL
+├── data/          # Data processing resources
+├── docs/          # Architecture and technical documentation
+├── policy/        # Development and operational policies
+└── tests/         # System and integration verification
 ```
 
-각 패키지의 단위·회귀 테스트는 해당 패키지의 `tests` 또는 `src/test`에 있습니다.
+---
 
-| 영역 | 주요 기술 | 상세 문서 |
-|---|---|---|
-| Frontend | React 19, TypeScript 5.9, Vite 7, Tailwind CSS 3, Axios, Lightweight Charts, i18next, jsPDF | [frontend](frontend/README.md) |
-| Backend | Java 17, Spring Boot 3.2.5, WebFlux, Spring Security, JPA, Gradle 8.14 | [backend](backend/README.md) |
-| Analysis | Python, FastAPI, Pydantic, NumPy, Pandas, SciPy, scikit-learn | [analysis](analysis/README.md) |
-| 모델·설명 | PyTorch, Transformers, KF-DeBERTa 기반 감성 모델, Gemini·OpenAI 설명 클라이언트 | [sentiment_lab](sentiment_lab/README.md) |
-| 저장·수집 | MySQL 8, Redis, Flyway, Python 배치·Spring 스케줄러 | [batch](batch/README.md) |
+## Getting Started
 
-프론트의 정확한 의존성은 `package-lock.json`, Spring은 `build.gradle`을 기준으로 합니다. Python의 `requirements.txt`는 최소 버전 범위이며, QA 당시 설치 버전은 [분석 테스트 문서](analysis/tests/README.md)에 따로 남겼습니다.
+QAIMA를 로컬에서 실행하기 위해서는 다음 환경이 필요합니다.
 
-## 7. 설치 및 실행
-
-처음 실행한다면 **[로컬 실행 안내](docs/local-setup.md)** 순서대로 환경을 준비하면 됩니다. DB 생성, 로컬 설정 파일, 초기 데이터와 감성 모델 준비, Windows↔WSL 연결 확인까지 정리했습니다.
-
-실행 순서는 **MySQL·Redis → WSL FastAPI → Windows Spring → Windows 프론트**입니다. 아래 명령은 실행 안내의 설정을 마친 뒤 사용하는 요약입니다.
-
-**7.1. 저장소 복제 — Windows PowerShell**
-
-```powershell
-git clone https://github.com/joony0905/KNU_SW_QAIMA_GraduationProject.git qaima
-cd qaima
-```
-
-**7.2. 분석 서버 — WSL, 프로젝트 루트 기준**
+- Java 17
+- Python
+- Node.js
+- MySQL
+- Redis
 
 ```bash
-cd analysis
-../.venv_wsl/bin/python -m uvicorn app.main:app --host 0.0.0.0 --port 8000
+git clone https://github.com/joony0905/QAIMA.git
+cd QAIMA
 ```
 
-**7.3. API 서버 — Windows PowerShell, 프로젝트 루트 기준**
+실행에는 별도로 확보한 금융 데이터와 로컬 환경 설정이 필요합니다. 자세한 절차는 [로컬 실행 안내](docs/local-setup.md)를 참고하세요.
 
-```powershell
-cd backend
-$env:SPRING_CONFIG_ADDITIONAL_LOCATION = "file:C:/qaima-local/"
-.\gradlew.bat bootRun --args="--spring.profiles.active=mysql,local"
-```
+외부 금융 API 인증키, 데이터베이스 비밀번호, 사용자 인증 정보 등 민감정보는 저장소에 포함하지 않습니다.
 
-**7.4. 프론트엔드 — 새 Windows PowerShell, 프로젝트 루트 기준**
+---
 
-```powershell
-cd frontend
-npm ci
-npm run dev -- --port 5173 --strictPort
-```
+## Documentation
 
-브라우저에서 `http://localhost:5173`에 접속합니다. 외부 API 자격증명, 이메일 설정, 종목·가격 데이터와 감성 모델 가중치는 별도로 준비해야 합니다. 현재 저장소에는 전체 기능을 채우는 단일 초기화 명령이나 무키 데모 모드가 없습니다.
+### System Design
 
-## 8. 테스트와 현재 남은 문제
+- [System Architecture](docs/architecture.md)
+- [Entity Relationship Diagram](docs/erd/overview.svg)
+- [Feature Specifications](docs/features.md)
 
-계산 단위 테스트에서 시작해 API 계약, 실제 SQL, Redis 장애, Spring↔FastAPI 통신, 브라우저와 저장 리포트까지 검증 범위를 넓혔습니다. (진행중)
+### Engineering Policies
 
-| 검증 범위 | 확인한 내용과 남은 문제 |
+- [WebFlux & Blocking I/O Policy](policy/bounded.md)
+- [Feature Analysis Flow Policy](policy/Feature_analysis_user_flow_policy.md)
+- [Feature Data Structure Policy](policy/Feature_data_structure_policy.md)
+
+### Research & Verification
+
+- [QAIMA 연구개발노트](https://app.notion.com/p/3eb9bf21767a809f8d8ac66344762409)
+- [시스템 명세](https://app.notion.com/p/3909bf21767a80efa350d82764e0a367)
+- [기능 요구사항](https://app.notion.com/p/3909bf21767a80f783c3ea13a1223584)
+- [비기능 요구사항](https://app.notion.com/p/3909bf21767a80f7ab41c24c66053b12)
+- [Verification Report](docs/verification.md)
+
+### Engineering Articles
+
+- [Dear Fintech 기술 블로그](https://joonycoding.tistory.com)
+- [문서 링크: 외부 금융 API 장애 전파와 Graceful Degradation]
+- [문서 링크: WebFlux 기반 비동기 금융 데이터 처리]
+
+---
+
+## Contributions
+
+### Song Yejun (송예준)
+
+**Team Lead & Backend Engineer**
+
+- 프로젝트 기획 및 시스템 아키텍처 설계
+- 백엔드 비동기 처리 구조 설계
+- Spring Boot와 FastAPI 간 분석 서비스 연동
+- 금융 데이터 조회 및 외부 API Fallback 구조 구현
+- WebFlux 및 JPA의 Blocking I/O 경계 설계
+- 포트폴리오 분석 시스템 설계
+
+---
+
+## Team
+
+경북대학교 소프트웨어학과 졸업프로젝트
+
+| Name | Role |
 |---|---|
-| 정량 계산 | 지표·공분산·CAPM·효용·최적화 제약의 독립 기대값 비교. 실제 시장에서의 예측 성능은 별도 평가 필요 |
-| 서버·저장소 | 격리 MySQL·Redis와 실제 계산 서버를 연결해 차감·환불·snapshot 대조. 일부 SQL 오류·입력 준비 실패의 환불 누락 |
-| Feature 2 | 원천·모델·캐시의 단일·복수 장애와 복구 확인. 정상 데이터 연쇄 누락, 오류 캐시 잔류, 경고·화면 전달 문제 |
-| 브라우저·PDF | 실제 화면·차트·리포트 재조회·PDF 확인. 일부 응답 경합, 저장 결과·경고 누락, PDF 스타일 문제 |
-| 인증·배치 | 실제 HTTP·SQL 동시성 검사. 토큰 경합, 일부 계정 상태 처리, 적재 rollback·잠금 문제 |
+| [송예준](https://github.com/joony0905) | Team Lead / Backend |
+| 이은규 | Backend |
+| 곽성현 | Frontend |
 
-실제 DB·Redis·로컬 모델을 사용한 검사도 외부 금융 제공처나 유료 LLM 호출을 대체한 경우가 있습니다. 무엇을 실제로 실행했고 무엇을 대체했는지는 각 테스트 문서에서 확인할 수 있습니다. 전체 외부 연동과 모든 사용자 흐름의 검증은 진행 중입니다.
+**Development:** 2025.09.15 ~ 2026.06.30
 
-- [최신 QA 인덱스](tests/README.md) · [누적 결과와 남은 범위](tests/QA_PROGRESS_2026-09-28.md)
-- [장애·fallback 검증](tests/FALLBACK_QA_HANDOFF.md)
-- [Spring 테스트](backend/src/test/README.md) · [FastAPI 테스트](analysis/tests/README.md)
-- [프론트 테스트](frontend/tests/README.md) · [배치 테스트](batch/tests/README.md) · [모델 실험 테스트](sentiment_lab/tests/README.md)
+**Trial Operation:** 2026.07.01 ~ 2026.08.31
 
-테스트 실행 명령은 [로컬 실행 안내의 테스트 항목](docs/local-setup.md#9-테스트)에 모았습니다. 초기 검증 문서의 9월 25일 수치와 최신 추가 QA 수치는 따로 읽어야 합니다.
+---
 
-## 9. 상세 문서
+## Disclaimer
 
-| 내용 | 문서 |
-|---|---|
-| 처음 실행하기 | [환경·설정·초기 데이터·모델 준비](docs/local-setup.md) |
-| 설계와 기능 흐름 | [아키텍처](docs/architecture.md), [기능별 설명](docs/features.md) |
-| API | [OpenAPI JSON](docs/api/openapi.json), [정적 Swagger HTML](docs/api/index.html) |
-| 데이터베이스 | [ERD 안내](docs/erd/README.md), [Flyway 원본](backend/src/main/resources/db/migration) |
-| 설계 정책 | [정책 인덱스](policy/README.md), [LLM 설명 정책](policy/LLM_explain_policy.md) |
-| 검증 이력 | [초기 검증 결과](docs/verification.md), [요구사항 추적표](docs/traceability.md), [최신 추가 QA](tests/QA_PROGRESS_2026-09-28.md) |
+QAIMA는 금융 데이터 처리, 정량 분석 및 소프트웨어 엔지니어링을 연구하기 위해 개발한 졸업프로젝트입니다.
 
-GitHub에서는 Swagger HTML이 소스로 표시됩니다. 실행 중인 Spring의 `http://localhost:8080/swagger-ui/index.html`에서 대화형 명세를 확인할 수 있습니다.
-
-## 10. 향후 보완
-
-- 여러 원천을 조립하는 과정에서 정상 결과와 경고가 끝까지 보존되도록 개선
-- 분석 실패·취소·재시도에 따른 차감과 환불 경계 정리
-- 화면 응답 경합과 저장 리포트·PDF 표시 문제 보완
-- 실제 금융 제공처 연동, 기간·시장별 데이터 품질, 뉴스 감성 모델 평가 확대
-- 새 환경에서의 초기 데이터 준비와 설치 재현성 개선
-
-졸업프로젝트의 범위는 Feature 1~4와 공통 기능입니다. Harness·Connector·Validator 등의 후속 확장은 별도 범위로 관리합니다.
-
-## 11. 개발팀
-
-| 이름 | 담당 |
-|---|---|
-| 송예준 | 총괄 |
-| 이은규 | 백엔드 |
-| 곽성현 | 프론트엔드 |
-
-프로젝트 코드는 [Apache License 2.0](LICENSE)을 따릅니다. 외부 금융 데이터, 모델과 학습 자료의 이용 조건은 각 제공처의 정책을 따릅니다. 
-감성 모델과 학습 데이터의 출처는 [sentiment_lab 문서](sentiment_lab/README.md)에 정리되어 있습니다.
+본 서비스의 분석 결과는 투자 수익을 보장하지 않으며, 실제 투자 자문을 목적으로 하지 않습니다.
