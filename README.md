@@ -15,6 +15,15 @@
 - 시험 운영 기간: 2026.07.01 ~ 2026.08.31
 - 현재 상태: 졸업프로젝트 종료
 
+### 내 역할과 핵심 성과
+
+**송예준 · 팀장 / 백엔드** (3인 팀) — 기획, 시스템 설계, 백엔드·프론트엔드 개발, 금융 데이터 파이프라인, DB 설계, AWS 배포 및 운영
+
+- **비동기 아키텍처**: WebFlux와 JPA의 실행 경계를 나눈 혼합형 리액티브 구조를 설계하고, Feature 2의 내부 API 12개를 병렬화해 Mock 실험에서 처리시간을 56.3% 줄였습니다. → [상세](#1-multi-layer-asynchronous-architecture)
+- **장애 격리**: 외부 금융 API별 Fallback, 부분 실패 경고, 분석 실패 시 크레딧 환불로 외부 장애가 전체 분석 실패로 번지지 않도록 했습니다. → [상세](#4-external-api-failure-isolation)
+- **정량 분석 엔진**: CAPM, 공분산 행렬, 효율적 투자선과 제약조건 최적화로 포트폴리오의 위험 구조를 분석합니다. → [상세](#7-portfolio-optimization-engine)
+- **규제를 고려한 설계**: 자본시장법상 투자자문에 해당하지 않도록 매매 지시 대신 보고서 형식으로 결과를 제공합니다. → [상세](#10-regulation-aware-report-design)
+
 ---
 
 ## Project Highlights
@@ -98,7 +107,7 @@
 
 #### 금융 뉴스 감성분석
 
-▶ [감성분석 모델 설명 9:41](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=581s)
+▶ [감성분석 모델 설명 9:41](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=581s) · [모델 학습 실험 기록 (sentiment_lab)](sentiment_lab/README.md)
 
 - 종목 관련 뉴스 수집
 - 기사 본문 추출
@@ -492,7 +501,10 @@ flowchart LR
     MySQL --> Result
 ```
 
-#### Data Collection
+<details>
+<summary><b>수집 데이터 · 처리 과정 · 데이터 제공처 펼치기</b></summary>
+
+**Data Collection**
 
 - 종목 마스터 및 거래소 정보
 - 주가 OHLCV
@@ -504,7 +516,7 @@ flowchart LR
 - 금리 및 환율
 - 금융 뉴스
 
-#### Data Processing
+**Data Processing**
 
 - 데이터 제공처별 응답 형식 정규화
 - 종목 코드 및 거래소 매핑
@@ -514,7 +526,7 @@ flowchart LR
 - 누락 데이터 보강
 - 데이터 출처 및 품질 경고 관리
 
-#### Data Sources
+**Data Sources**
 
 | Source | Data |
 |---|---|
@@ -527,6 +539,8 @@ flowchart LR
 | Yahoo Finance | 포트폴리오 분석용 가격 및 수정종가 |
 | SEC / FINRA | 미국 기업 및 시장 관련 데이터 |
 | News APIs | 기업 관련 금융 뉴스 |
+
+</details>
 
 ---
 
@@ -594,7 +608,10 @@ flowchart TD
     N --> O
 ```
 
-#### Expected Return
+<details>
+<summary><b>기대수익률과 최적화 목적함수 펼치기</b></summary>
+
+**Expected Return**
 
 CAPM을 기반으로 시장 위험에 대한 민감도와 무위험수익률을 반영합니다.
 
@@ -602,13 +619,13 @@ $$
 E(R_i) = R_f + \beta_i \cdot ERP
 $$
 
-#### Minimum Variance Portfolio
+**Minimum Variance Portfolio**
 
 $$
 \min_{\mathbf{w}} \mathbf{w}^{T}\Sigma\mathbf{w}
 $$
 
-#### Maximum Sharpe Portfolio
+**Maximum Sharpe Portfolio**
 
 $$
 \max_{\mathbf{w}}
@@ -616,7 +633,7 @@ $$
 {\sqrt{\mathbf{w}^{T}\Sigma\mathbf{w}}}
 $$
 
-#### Utility Optimal Portfolio
+**Utility Optimal Portfolio**
 
 $$
 \max_{\mathbf{w}}
@@ -625,6 +642,8 @@ $$
 -\frac{A}{2}\mathbf{w}^{T}\Sigma\mathbf{w}
 \right)
 $$
+
+</details>
 
 최적화 과정에는 투자 비중 합계, 개별 자산 비중 상한, 현금 비중 및 사용자 위험 성향 등의 제약조건을 적용합니다.
 
@@ -651,6 +670,27 @@ flowchart LR
 기업 재무 데이터, 기술적 지표, 포트폴리오 위험 등의 핵심 수치는 정량 계산 엔진에서 산출합니다.
 
 금융 뉴스는 감성분석 모델을 통해 분석하고, 자연어 설명 기능은 구조화된 분석 결과를 사용자가 이해할 수 있는 형태로 전달합니다.
+
+#### News Sentiment Model
+
+카카오뱅크가 공개한 [KF-DeBERTa](https://huggingface.co/kakaobank/kf-deberta-base)를 두 단계로 파인튜닝해 로컬 추론 모델로 탑재했습니다.
+
+| 단계 | 학습 데이터 | 설정 |
+|---|---|---|
+| 1차 | 공개 금융 감성 말뭉치 ([finance_sentiment_corpus](https://github.com/ukairia777/finance_sentiment_corpus)) | 학습 가이드 기준 lr 2e-5, 3 epoch |
+| 2차 | QAIMA가 수집한 실제 금융 뉴스 948건 | lr 1e-5, 2 epoch, 학습 split만 oversampling |
+
+2차 모델 검증 결과 (실제 뉴스 검증 세트 95건: 부정 16 · 중립 68 · 긍정 11)
+
+| Accuracy | Macro F1 | 부정 F1 | 중립 F1 | 긍정 F1 |
+|---:|---:|---:|---:|---:|
+| 83.2% | 0.774 | 0.743 | 0.889 | 0.690 |
+
+검증 세트가 작고 중립 비중이 높아 긍정·부정 클래스의 수치는 변동 폭이 클 수 있습니다. 학습 과정, 전처리, 사후 검증 기록은 [sentiment_lab](sentiment_lab/README.md)에 정리했습니다.
+
+#### LLM Explanation
+
+LLM은 계산된 수치와 데이터의 한계를 입력으로 받아 설명 문장만 작성합니다. 매수·매도·목표가·추천 비중 같은 직접 권고는 금지하며, 기본 제공자는 Gemini이고 OpenAI로 전환할 수 있습니다. → [LLM 설명 정책](policy/LLM_explain_policy.md)
 
 자연어 설명이 실패하더라도 정량 분석 결과를 활용할 수 있도록 결정론적 설명과 부분 응답 정책을 구성했습니다.
 
@@ -679,6 +719,48 @@ flowchart TD
 분석 실패 시 사용자에게 크레딧을 환불하고, 성공한 분석 결과는 사용자별 리포트로 저장합니다.
 
 부분 실패와 저장 실패는 각각의 처리 정책에 따라 구분하며, 기존 QA 문서에는 확인된 예외 처리의 한계와 개선 과제를 기록했습니다.
+
+---
+
+### 10. Regulation-aware Report Design
+
+QAIMA는 투자자문업 등록 없이 운영되는 서비스입니다. 자본시장법상 투자자문업은 등록이 필요한 반면, 불특정 다수를 대상으로 개별 상담 없이 정보를 제공하는 유사투자자문업은 신고로 운영할 수 있습니다.
+
+이에 따라 분석 결과를 특정 사용자에게 매매를 권하는 조언이 아니라 **누구에게나 같은 기준으로 생성되는 분석 보고서** 형식으로 설계했습니다.
+
+- 정량 수치는 코드에서 계산하고, LLM은 그 결과를 설명하는 역할로 제한
+- 매수·매도·리밸런싱·목표가·추천 비중 표현 금지
+- 사용자 투자 성향은 설명의 난이도와 위험 지표 해석에만 반영
+
+▶ [발표 영상 6:28](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=388s) · [LLM 설명 정책](policy/LLM_explain_policy.md)
+
+---
+
+### 11. Authentication Security
+
+| 항목 | 구현 |
+|---|---|
+| Access Token | 프론트엔드 메모리에만 보관 |
+| Refresh Token | HttpOnly 쿠키로 전달, 서버에는 원문 대신 해시만 저장 |
+| 토큰 재발급 | 재발급할 때마다 Refresh Token을 교체하는 Rotation 적용 |
+| 비밀번호 | Spring Security BCrypt 단방향 해시 |
+
+DB가 유출되더라도 Refresh Token과 비밀번호 원문은 복원할 수 없도록 했고, 탈취된 Refresh Token은 한 번 재발급되면 무효화됩니다.
+
+▶ [발표 영상 5:26](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=326s) · [인증 정책](policy/auth_signup_login_policy_2026-05-23.md)
+
+---
+
+### 12. Market-hours Cache Policy
+
+종목 랭킹은 장 마감 후에는 가격이 바뀌지 않으므로 다음 거래일 장 시작 전까지 캐시를 유지해 외부 API 호출을 없앴습니다. 장중에도 많은 사용자가 동시에 요청하면 외부 API가 병목이 될 수 있어 TTL 10초로 짧게 캐싱합니다.
+
+| 시간대 | TTL |
+|---|---|
+| 장중 (08:30 ~ 18:00) | 10초 |
+| 장 마감 후 · 주말 | 다음 거래일 08:25까지 |
+
+▶ [발표 영상 4:32](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=272s) · [랭킹 캐시 정책](policy/policy_ranking_redis_cache.md)
 
 ---
 
@@ -715,6 +797,8 @@ flowchart TD
 | Language | Java 17, Python, TypeScript, SQL |
 | Backend | Spring Boot 3.2.5, Spring WebFlux, Spring Data JPA |
 | Analysis | FastAPI, NumPy, Pandas, SciPy |
+| ML / NLP | PyTorch, Hugging Face Transformers, KF-DeBERTa |
+| LLM | Gemini (기본), OpenAI |
 | Frontend | React, TypeScript, Vite |
 | Database | MySQL, H2 |
 | Cache | Redis, ReactiveRedisTemplate |
@@ -743,7 +827,9 @@ flowchart TD
 - 분석 리포트 저장
 - 브라우저 렌더링 및 PDF 다운로드
 
-확인된 기존 결함과 미검증 범위는 별도의 QA 문서에 기록합니다.
+2026-09-28 기준으로 장애·Fallback 중심의 통합 QA를 30개 묶음, **632개 시나리오**로 실행했습니다. 481개가 통과했고, 실패한 151개는 재현 조건과 원인을 결함으로 기록했습니다. 실패 사례에는 부분 실패 경고 누락, 장애 시 크레딧 환불 누락, 저장 리포트 표시 오류 등이 포함됩니다.
+
+확인된 결함과 미검증 범위는 별도의 QA 문서에 기록합니다.
 
 - [Verification](docs/verification.md)
 - [Findings](docs/findings.md)
@@ -813,39 +899,37 @@ cd QAIMA
 ### Engineering Articles
 
 - [Dear Fintech 기술 블로그](https://joonycoding.tistory.com)
-- [문서 링크: 외부 금융 API 장애 전파와 Graceful Degradation]
-- [문서 링크: WebFlux 기반 비동기 금융 데이터 처리]
 
 ---
 
-## Contributions
+## Team & Contributions
 
-### Song Yejun (송예준)
+경북대학교 소프트웨어학과 졸업프로젝트 · 개발 기간 2025.09.15 ~ 2026.06.30 · 시험 운영 2026.07.01 ~ 2026.08.31
 
-**Team Lead & Backend Engineer**
+### [송예준](https://github.com/joony0905) · Team Lead / Backend
 
-- 프로젝트 기획 및 시스템 아키텍처 설계
-- 백엔드 비동기 처리 구조 설계
+- 프로젝트 기획 및 총괄, 시스템 아키텍처 설계
+- 백엔드 비동기 처리 구조 및 WebFlux·JPA Blocking I/O 경계 설계
 - Spring Boot와 FastAPI 간 분석 서비스 연동
-- 금융 데이터 조회 및 외부 API Fallback 구조 구현
-- WebFlux 및 JPA의 Blocking I/O 경계 설계
+- 금융 데이터 수집·정제·분석·시각화 및 외부 API Fallback 구조 구현
 - 포트폴리오 분석 시스템 설계
+- 프론트엔드 개발 및 UI/UX 설계
+- DB 설계·구현, AWS 배포 및 운영
 
----
+### 이은규 · Backend
 
-## Team
+- 금융 데이터 수집·정제
+- 종목 검색 기능 구현
+- 회원가입 및 로그인 설계·구현
+- 관심 목록 구현
+- 금융 용어 사전 시스템 구현
+- DB 설계·구현
+- 크레딧 기능 구현
 
-경북대학교 소프트웨어학과 졸업프로젝트
+### 곽성현 · Frontend
 
-| Name | Role |
-|---|---|
-| [송예준](https://github.com/joony0905) | Team Lead / Backend |
-| 이은규 | Backend |
-| 곽성현 | Frontend |
-
-**Development:** 2025.09.15 ~ 2026.06.30
-
-**Trial Operation:** 2026.07.01 ~ 2026.08.31
+- UI/UX 설계
+- 페이지 및 공통 컴포넌트 제작
 
 ---
 
