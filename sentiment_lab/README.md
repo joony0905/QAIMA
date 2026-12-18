@@ -8,7 +8,7 @@
 ## 출처
 - huggingface에 공유된 카카오뱅크 KF-DeBERTa 모델
 - github에 공개된 finance_sentiment_corpus를 1차 파인튜닝으로 사용
-- 이후 QAIMA 실제 뉴스데이터로 2차 파인튜닝 진행 예정
+- 이후 QAIMA 실제 뉴스데이터로 2차 파인튜닝 진행
 - https://huggingface.co/kakaobank/kf-deberta-base
 - https://github.com/ukairia777/finance_sentiment_corpus
 
@@ -131,5 +131,4 @@ python -m src.train \
 
 ## 참고
 
-- 현재 스켈레톤은 더미 데이터 없이도 import 및 실행 진입점 확인이 가능하도록 작성되어 있습니다.
 - 실제 모델 다운로드와 가중치 로드는 네트워크 환경과 로컬 캐시에 따라 시간이 걸릴 수 있습니다.
