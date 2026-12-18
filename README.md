@@ -10,6 +10,8 @@
 
 경북대학교 소프트웨어학과 졸업프로젝트 · 3인 팀 · 2025.09 ~ 2026.06
 
+~~stockpt.ai.kr 배포 · 운영 시험 (2026.07 ~ 2026.08)~~ → 현재 배포 중단
+
 </div>
 
 ![QAIMA 주요 화면](docs/media/overview.gif)
@@ -25,13 +27,12 @@
 
 ## 핵심 성과
 
-| 영역 | 결과 | |
+| 영역 | 내용 | |
 |---|---|---|
-| 비동기 처리 | 내부 API 12개 병렬화로 처리시간 **56.3% 감소** (실측 지연 기반 Mock 실험) | [상세](docs/engineering.md#3-performance-benchmark) |
-| 장애 격리 | 외부 API Fallback, 부분 실패 경고, 분석 실패 시 크레딧 환불 | [상세](docs/engineering.md#4-external-api-failure-isolation) |
-| 품질 검증 | 장애·Fallback 통합 QA **632개 시나리오** 실행, 결함 151건 재현·기록 | [상세](docs/engineering.md#testing--verification) |
-| 뉴스 감성 모델 | KF-DeBERTa 2단계 파인튜닝, 실제 뉴스 검증 **정확도 83.2%** | [상세](sentiment_lab/README.md) |
-| 규제 대응 | 자본시장법을 고려해 매매 권유 없는 **보고서형** 결과 제공 | [상세](docs/engineering.md#10-regulation-aware-report-design) |
+| 응답 속도 | 내부 API 12개를 병렬화해 **순차 3,356ms → 병렬 1,468ms**. 가장 느린 API(1,467ms) 수준까지 단축 (실측 지연 기반 Mock 실험) | [상세](docs/engineering.md#3-performance-benchmark) |
+| 데이터 통합 | 금융 데이터 소스 **9개**를 하나의 파이프라인으로 연결, MySQL **47개 테이블**(Flyway 51개 버전), 산업코드 **약 1,600개** 수작업 매핑 | [상세](docs/engineering.md#5-financial-data-pipeline--on-demand-backfill) |
+| 장애 대응 | 외부 API가 실패해도 분석을 이어가는 Fallback과 부분 성공 구조, 분석 실패 시 크레딧 자동 환불 | [상세](docs/engineering.md#4-external-api-failure-isolation) |
+| AI | 금융 뉴스 감성 모델을 직접 파인튜닝해 기사별 LLM 호출을 대체, 실제 뉴스 기준 **Macro F1 0.774** | [상세](sentiment_lab/README.md) |
 
 ---
 
@@ -93,6 +94,7 @@
 | [포트폴리오 최적화](docs/engineering.md#7-portfolio-optimization-engine) | CAPM 기대수익률, 최소분산·최대샤프·효용 최적 포트폴리오 |
 | [AI 분석](docs/engineering.md#8-ai-analysis-pipeline) | 수치는 코드로 계산하고 LLM은 설명만 작성, 감성분석은 로컬 모델 |
 | [분석 트랜잭션·크레딧](docs/engineering.md#9-analysis-transaction--credit-management) | DB 트랜잭션과 외부 분석 호출의 경계를 분리, 실패 시 환불 |
+| [규제를 고려한 보고서 설계](docs/engineering.md#10-regulation-aware-report-design) | 자본시장법상 투자자문에 해당하지 않도록 매매 권유 대신 보고서형 결과 제공 |
 | [인증 보안](docs/engineering.md#11-authentication-security) | Refresh Token 해시 저장과 Rotation, HttpOnly 쿠키, BCrypt |
 | [장중·장외 캐시](docs/engineering.md#12-market-hours-cache-policy) | 장중 TTL 10초, 장 마감 후에는 다음 거래일까지 캐시 |
 
