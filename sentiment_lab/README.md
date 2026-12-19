@@ -1,6 +1,6 @@
 # sentiment-lab
 
-사후 검증 기록(2026-09-25): 전처리·입력 컬럼·평가 지표 테스트를 추가했으며 [tests/README.md](tests/README.md)에 방법과 결과를 기록했습니다. 아래 기존 학습 안내는 유지하고, 실제 재학습·모델 정확도 재검증 완료로 간주하지 않습니다. 운영 입력 포맷과 실험실 입력 포맷의 차이는 별도 검증 대상으로 남아 있습니다.
+**한국어** · [English](README.en.md)
 
 - `sentiment-lab`은 QAIMA 운영 코드와 분리된 뉴스 감성 모델 실험/학습용 sandbox입니다.  
 실험 코드, 데이터 전처리, 학습, 평가, 단건 추론 테스트를 독립적으로 수행하고, 나중에 검증된 모델과 최소 추론 모듈만 `qaima/analysis/`로 옮기는 것을 전제로 합니다.
@@ -8,7 +8,7 @@
 ## 출처
 - huggingface에 공유된 카카오뱅크 KF-DeBERTa 모델
 - github에 공개된 finance_sentiment_corpus를 1차 파인튜닝으로 사용
-- 이후 QAIMA 실제 뉴스데이터로 2차 파인튜닝 진행 예정
+- 이후 QAIMA 실제 뉴스데이터로 2차 파인튜닝 진행
 - https://huggingface.co/kakaobank/kf-deberta-base
 - https://github.com/ukairia777/finance_sentiment_corpus
 
@@ -131,5 +131,4 @@ python -m src.train \
 
 ## 참고
 
-- 현재 스켈레톤은 더미 데이터 없이도 import 및 실행 진입점 확인이 가능하도록 작성되어 있습니다.
 - 실제 모델 다운로드와 가중치 로드는 네트워크 환경과 로컬 캐시에 따라 시간이 걸릴 수 있습니다.
