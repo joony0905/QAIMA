@@ -275,6 +275,30 @@ flowchart TD
 
 보조 데이터 조회 실패 시 가능한 분석 결과를 유지하고, 핵심 분석을 수행할 수 없는 경우 명시적인 오류 응답을 반환하는 방향으로 설계했습니다.
 
+#### Error와 Warning 판단 기준
+
+Fallback을 탈지, 부분 결과로 응답할지, 분석을 실패로 끝낼지는 공통 응답 포맷의 **Error 코드와 Warning 코드**로 구분합니다. 기능 자체의 실패와 데이터 품질 문제를 분리해, 데이터 일부가 빠졌다는 이유로 전체 분석이 실패하지 않도록 했습니다.
+
+| 구분 | 의미 | 응답 방식 | 예시 |
+|---|---|---|---|
+| **Error** | 요청 처리 자체가 실패해 기능을 계속 진행할 수 없는 상태 | `ApiResponse.fail()`, HTTP status와 errorCode, 공통 에러 메시지 매핑 | 인증 실패, 크레딧 부족, 외부 API 호출 실패, FastAPI 분석 실패 |
+| **Warning** | 요청은 성공했지만 데이터 품질·출처·누락에 주의가 필요한 상태 | `ApiResponse.successWithWarnings()`, data는 정상 반환하고 `meta.warnings`에 포함 | 데이터 없음, 대체 데이터 사용, 일부 재무 데이터 누락, LLM 설명 생략 |
+
+**대표 코드**
+
+| 분류 | 코드 | 처리 |
+|---|---|---|
+| 외부 API 실패 | `KIS_HTTP_ERROR`, `KIS_DECODE_ERROR`, `KIS_BIZ_ERROR`, `EXTERNAL_API_FAILED` | 다음 제공처로 Fallback, 모두 실패하면 Error |
+| 분석 실패 | `ANALYSIS_API_FAILED`, `FEATURE1~3_ANALYZE_FAILED` | Error 응답 후 사용한 크레딧 환불 |
+| 대체 경로 사용 | `EXTERNAL_API_FALLBACK_USED`, `INDUSTRY_ADJUSTED_RETURN_FALLBACK_RAW`, `PRICE_STALE_USED` | 결과는 반환하고 Warning으로 출처를 알림 |
+| 데이터 누락 | `INDUSTRY_INDEX_MISSING`, `SHORT_SELLING_MISSING`, `BASE_RATE_MISSING`, `NEWS_NOT_FOUND` | 해당 카드만 비우고 나머지 분석은 유지 |
+| 품질 주의 | `PEER_CANDIDATES_INSUFFICIENT`, `PEER_FILTER_RELAXED`, `NEWS_BODY_LOW_CONFIDENCE` | 결과와 함께 신뢰도 안내 |
+| 장 운영 상태 | `KIS_MARKET_CLOSED` | Error가 아닌 Warning으로 처리 |
+
+프론트엔드는 Warning의 raw 코드를 그대로 보여주지 않고, 사용자가 이해할 수 있는 문장으로 바꿔 리포트의 참고 섹션에 표시합니다.
+
+전체 코드는 [예외처리 코드표](https://atlantic-patch-55e.notion.site/Error_Warning-372c4ddb13128168bb09cf872b74535d)와 소스의 [ErrorCode](../backend/src/main/java/com/qaima/common/ErrorCode.java) · [Feat2WarningCode](../backend/src/main/java/com/qaima/common/Feat2WarningCode.java) · [NewsWarningCodes](../backend/src/main/java/com/qaima/common/NewsWarningCodes.java)에 정리되어 있습니다.
+
 또한 QA 과정에서 백엔드가 정상적으로 분석을 완료하더라도 프론트엔드 Promise.all의 fail-fast 특성으로 인해 보조 API의 실패가 전체 화면의 실패로 전파될 수 있음을 확인했습니다.
 
 이를 통해 장애 격리는 개별 서버에만 적용되는 정책이 아니라 프론트엔드의 결과 조립 과정까지 고려해야 한다는 점을 확인했습니다.

@@ -22,7 +22,6 @@
 |---|---|
 | **문제** | 개인 투자자는 재무제표, 시장 데이터, 금리, 뉴스를 여러 곳에서 따로 찾아 해석해야 합니다 |
 | **해결** | 9개 금융 데이터 소스를 통합하고, 정량 분석 결과를 시각화와 자연어 보고서로 제공합니다 |
-| **내 역할** | 팀장 / 백엔드 · 기획, 시스템 설계, 백엔드·프론트엔드, 금융 데이터 파이프라인, DB, AWS 배포 |
 | **기술** | Spring WebFlux · FastAPI · React · MySQL · Redis · KF-DeBERTa · AWS |
 
 ## 핵심 성과
@@ -88,7 +87,7 @@
 |---|---|
 | [다계층 비동기 구조](docs/engineering.md#1-multi-layer-asynchronous-architecture) | Promise.all → WebFlux → WebClient로 독립 조회를 동시에 실행 |
 | [Blocking I/O 격리](docs/engineering.md#2-blocking-io-isolation--transaction-management) | JPA 작업은 boundedElastic으로 분리하고, 트랜잭션은 한 실행 단위로 묶음 |
-| [외부 API 장애 격리](docs/engineering.md#4-external-api-failure-isolation) | DB → KIS → Marketstack 순 Fallback, 보조 데이터 실패는 경고로 처리 |
+| [외부 API 장애 격리](docs/engineering.md#4-external-api-failure-isolation) | DB → KIS → Marketstack 순 Fallback, Error·Warning 코드로 기능 실패와 데이터 누락을 구분 |
 | [데이터 파이프라인](docs/engineering.md#5-financial-data-pipeline--on-demand-backfill) | 정기 배치와 요청 시 누락 데이터 Backfill, UPSERT 적재 |
 | [재무 데이터 정합성](docs/engineering.md#6-financial-data-integrity) | 공시 접수일 기준으로 사용하고, 확인되지 않은 재무 정보는 추정하지 않음 |
 | [포트폴리오 최적화](docs/engineering.md#7-portfolio-optimization-engine) | CAPM 기대수익률, 최소분산·최대샤프·효용 최적 포트폴리오 |
@@ -135,10 +134,13 @@
 
 ## 문서
 
-- **설계**: [기술 상세](docs/engineering.md) · [어려웠던 점과 배운 점](docs/retrospective.md) · [시스템 아키텍처](docs/architecture.md) · [기능 명세](docs/features.md) · [ERD](docs/erd/overview.svg)
-- **정책**: [WebFlux·Blocking I/O](policy/bounded.md) · [분석 흐름](policy/Feature_analysis_user_flow_policy.md) · [데이터 구조](policy/Feature_data_structure_policy.md) · [LLM 설명](policy/LLM_explain_policy.md)
-- **검증**: [검증 보고서](docs/verification.md) · [결함 기록](docs/findings.md) · [QA 진행 기록](tests/QA_PROGRESS_2026-09-28.md) · [감성 모델 실험](sentiment_lab/README.md)
-- **기록**: [연구개발노트](https://app.notion.com/p/3eb9bf21767a809f8d8ac66344762409) · [시스템 명세](https://app.notion.com/p/3909bf21767a80efa350d82764e0a367)
+- **명세·설계**: [요구사항·기능·비기능 명세](https://atlantic-patch-55e.notion.site/Requirement-372c4ddb13128164ab7cc6a92b47833a) · [시스템 명세](https://app.notion.com/p/3909bf21767a80efa350d82764e0a367) · [디자인 (Figma)](https://www.figma.com/design/r66MrSuebxKz9MSil5P1uM/%EC%A1%B8%ED%94%84-%EA%B3%BD%EC%84%B1%ED%98%84?node-id=0-1) · [시스템 아키텍처](docs/architecture.md) · [Spring 내부 구조](docs/Spring_architecture.png) · [기능 명세](docs/features.md)
+- **API·DB**: [API 명세 (Swagger)](docs/api/index.html) · [OpenAPI JSON](docs/api/openapi.json) · [ERD 안내](docs/erd/README.md) · [전체 ERD](docs/erd/full.svg) · [Flyway 마이그레이션](backend/src/main/resources/db/migration)
+- **기술 문서**: [기술 상세](docs/engineering.md) · [어려웠던 점과 배운 점](docs/retrospective.md) · [예외처리 코드표 (Error·Warning)](https://atlantic-patch-55e.notion.site/Error_Warning-372c4ddb13128168bb09cf872b74535d)
+- **정책**: [공개 정책 문서](https://brainy-aunt-af7.notion.site/QAIMA-3909bf21767a8059b134f315baf74c71) · [정책 인덱스](policy/README.md) · [WebFlux·Blocking I/O](policy/bounded.md) · [분석 흐름](policy/Feature_analysis_user_flow_policy.md) · [데이터 구조](policy/Feature_data_structure_policy.md) · [LLM 설명](policy/LLM_explain_policy.md) · [캐시](policy/cache_policy.md) · [ETL](policy/ETL_POLICY.md)
+- **검증**: [검증 보고서](docs/verification.md) · [요구사항 추적표](docs/traceability.md) · [결함 기록](docs/findings.md) · [QA 인덱스](tests/README.md) · [QA 진행 기록](tests/QA_PROGRESS_2026-09-28.md) · [장애·Fallback 검증](tests/FALLBACK_QA_HANDOFF.md)
+- **모듈별 안내**: [frontend](frontend/README.md) · [backend](backend/README.md) · [analysis](analysis/README.md) · [batch](batch/README.md) · [sentiment_lab](sentiment_lab/README.md)
+- **기록**: [연구개발노트](https://app.notion.com/p/3eb9bf21767a809f8d8ac66344762409)
 
 ## 실행
 
@@ -150,4 +152,6 @@ Java 17, Python, Node.js, MySQL, Redis가 필요합니다. 실행 절차는 [로
 
 ---
 
+> 프로젝트 코드는 [Apache License 2.0](LICENSE)을 따르며, 외부 금융 데이터와 모델, 학습 자료의 이용 조건은 각 제공처의 정책을 따릅니다.
+>
 > QAIMA는 금융 데이터 처리, 정량 분석, 소프트웨어 엔지니어링을 연구하기 위해 개발한 졸업프로젝트입니다. 분석 결과는 투자 수익을 보장하지 않으며 투자 자문을 목적으로 하지 않습니다.
