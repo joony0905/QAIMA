@@ -297,7 +297,7 @@ Whether to fall back, respond with a partial result, or end the analysis as a fa
 
 The frontend never shows raw Warning codes. It converts them into sentences users can understand and shows them in the notes section of the report.
 
-The full list is in the [Error and Warning code table](https://atlantic-patch-55e.notion.site/Error_Warning-372c4ddb13128168bb09cf872b74535d) and in the source: [ErrorCode](../backend/src/main/java/com/qaima/common/ErrorCode.java) · [Feat2WarningCode](../backend/src/main/java/com/qaima/common/Feat2WarningCode.java) · [NewsWarningCodes](../backend/src/main/java/com/qaima/common/NewsWarningCodes.java).
+The full list is in the [Error code table](https://brainy-aunt-af7.notion.site/43b9bf21767a8107a27ecb3c45a6b031), the [Warning code table](https://brainy-aunt-af7.notion.site/43b9bf21767a81d2b45bd456fdb91913), and in the source: [ErrorCode](../backend/src/main/java/com/qaima/common/ErrorCode.java) · [Feat2WarningCode](../backend/src/main/java/com/qaima/common/Feat2WarningCode.java) · [NewsWarningCodes](../backend/src/main/java/com/qaima/common/NewsWarningCodes.java).
 
 During QA, I also found that even when the backend completed the analysis, the fail-fast behavior of Promise.all on the frontend could turn a supplementary API failure into a failure of the whole screen.
 

@@ -297,7 +297,7 @@ Fallback을 탈지, 부분 결과로 응답할지, 분석을 실패로 끝낼지
 
 프론트엔드는 Warning의 raw 코드를 그대로 보여주지 않고, 사용자가 이해할 수 있는 문장으로 바꿔 리포트의 참고 섹션에 표시합니다.
 
-전체 코드는 [예외처리 코드표](https://atlantic-patch-55e.notion.site/Error_Warning-372c4ddb13128168bb09cf872b74535d)와 소스의 [ErrorCode](../backend/src/main/java/com/qaima/common/ErrorCode.java) · [Feat2WarningCode](../backend/src/main/java/com/qaima/common/Feat2WarningCode.java) · [NewsWarningCodes](../backend/src/main/java/com/qaima/common/NewsWarningCodes.java)에 정리되어 있습니다.
+전체 코드는 [예외처리 코드표](https://brainy-aunt-af7.notion.site/43b9bf21767a81f780d2fd7af4d6d7a0)와 소스의 [ErrorCode](../backend/src/main/java/com/qaima/common/ErrorCode.java) · [Feat2WarningCode](../backend/src/main/java/com/qaima/common/Feat2WarningCode.java) · [NewsWarningCodes](../backend/src/main/java/com/qaima/common/NewsWarningCodes.java)에 정리되어 있습니다.
 
 또한 QA 과정에서 백엔드가 정상적으로 분석을 완료하더라도 프론트엔드 Promise.all의 fail-fast 특성으로 인해 보조 API의 실패가 전체 화면의 실패로 전파될 수 있음을 확인했습니다.
 
