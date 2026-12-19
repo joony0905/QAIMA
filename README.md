@@ -23,7 +23,7 @@
 | **문제** | 개인 투자자는 재무제표, 시장 데이터, 금리, 뉴스를 여러 곳에서 따로 찾아 해석해야 합니다 |
 | **해결** | 9개 금융 데이터 소스를 통합하고, 정량 분석 결과를 시각화와 자연어 보고서로 제공합니다 |
 | **내 역할** | 팀장 / 백엔드 · 기획, 시스템 설계, 백엔드·프론트엔드, 금융 데이터 파이프라인, DB, AWS 배포 |
-| **기술** | Spring WebFlux · FastAPI · React · MySQL · Redis · KF-DeBERTa · Gemini |
+| **기술** | Spring WebFlux · FastAPI · React · MySQL · Redis · KF-DeBERTa · AWS |
 
 ## 핵심 성과
 
