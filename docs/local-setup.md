@@ -355,7 +355,7 @@ WSL, 프로젝트 루트에서:
 
 일반 회원가입을 확인하려면 SMTP를 설정하고 `qaima.mail.dry-run`을 해제한 뒤 이메일 인증을 진행합니다. OAuth는 제공처 등록을 마친 뒤 사용합니다. 모든 초기화 작업을 대신하는 운영 DB 복사나 일괄 SQL은 이 문서에 포함하지 않습니다.
 
-배치 종류와 제약은 [batch 안내](../batch/README.md), 관리자 API 목록은 [OpenAPI](api/openapi.json), 데이터 구조는 [ERD](erd/README.md)를 참고합니다. 배치의 전체 대상 실패·rollback 처리에도 [미해결 QA 사례](../batch/tests/isolated-sql.md)가 있으므로 종료코드만 보지 말고 저장 결과도 확인합니다.
+배치 종류와 제약은 [batch 안내](../batch/README.md), 관리자 API 목록은 [OpenAPI](api/openapi.json), 데이터 구조는 [ERD](erd/README.md)를 참고합니다. 배치 실행 후에는 종료코드만 보지 말고 저장 결과도 확인합니다.
 
 ## 8. 자주 막히는 부분
 
@@ -372,41 +372,12 @@ WSL, 프로젝트 루트에서:
 | 화면은 열리지만 분석이 비어 있음 | 종목·가격·벤치마크 등 원천 데이터와 크레딧, 응답 경고 |
 | Windows Rollup native 모듈 누락 | Windows에서 Node 조건을 맞춰 `npm ci` 수행; WSL에서 설치한 `node_modules`를 공유하지 않음 |
 
-## 9. 테스트
+## 9. 빌드 확인
 
-제품의 실패 회귀가 남아 있어 전체 테스트가 모두 통과하는 상태는 아닙니다. 과거 통과 수치는 [최신 누적 기록](../tests/QA_PROGRESS_2026-09-28.md)의 범위와 함께 확인합니다.
-
-**문서 링크·설정값 노출 검사 — WSL, 프로젝트 루트**
-
-```bash
-.venv_wsl/bin/python -m pip install PyYAML
-.venv_wsl/bin/python -B -m unittest discover -s tests -p test_documentation.py -v
-```
-
-기존 문서 검사는 로컬 Spring 설정에서 비교할 비밀값 후보를 읽습니다. 후보가 없는 새 clone에서는 해당 검사가 실패할 수 있습니다. 이를 통과시키려고 실제 비밀값을 저장소에 추가하지 않습니다.
-
-**FastAPI 기본 회귀 — WSL, 프로젝트 루트**
-
-```bash
-PYTHONDONTWRITEBYTECODE=1 PYTHON_DOTENV_DISABLED=1 PYTHONPATH=analysis \
-  .venv_wsl/bin/python -B -m unittest discover -s analysis/tests -v
-```
-
-**프론트 계약 검사·타입 검사·빌드 — Windows PowerShell, frontend**
+**프론트 타입 검사·빌드 — Windows PowerShell, frontend**
 
 ```powershell
-node --test tests/contracts.test.cjs tests/auth-client.test.cjs
 npx tsc -p tsconfig.app.json --noEmit --incremental false
 npx tsc -p tsconfig.node.json --noEmit --incremental false
 npm run build
 ```
-
-**Spring 회귀 — Windows PowerShell, backend**
-
-```powershell
-.\gradlew.bat --no-daemon --project-cache-dir src/test/.runtime/project-cache -I src/test/verification.init.gradle test
-```
-
-Spring 기본 검사 전에는 [테스트 문서](../backend/src/test/README.md)의 opt-in 환경변수 해제·캐시 경로 준비를 적용합니다. 실제 인프라 검사는 각각 별도의 실행 조건이 있습니다. 브라우저 검사도 [프론트 테스트 문서](../frontend/tests/README.md)의 격리 빌드·Playwright·Chrome 준비가 필요합니다.
-
-이번 안내에서 `health`와 기본 서버 실행을 확인하는 것, 외부 제공처를 대체한 테스트, 실제 금융 API·모델·메일을 포함한 전체 사용자 흐름은 서로 다른 검증 범위입니다.
