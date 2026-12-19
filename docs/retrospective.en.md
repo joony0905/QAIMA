@@ -126,6 +126,6 @@ Features that worked fine locally ran into new problems once they were deployed.
 - Increased the column length and made the server truncate values beyond a set length before saving.
 - Checked that data stays consistent even if batches and schedulers run more than once.
 
-Looking back, I didn't yet understand how a local environment differs from production, or what to watch from an operations perspective. So during the trial operation I never thought to record metrics such as response time or error rate, and now that the server is down, there is no record of how it actually performed.
+Looking back, I didn't yet understand how a local environment differs from production, or what to watch from an operations perspective. So during the trial operation I never thought to record metrics such as response time or error rate, and now that the server is down, having no record of how it actually performed is what I regret most.
 
-Deployment was not the last step of development but another starting point. Through this project I came to see development not as implementing features but from the perspective of **a service that can be operated**. From now on I want to consider maintenance and operations from the implementation stage, and decide up front what to measure and record.
+Deployment was not the last step of development but another starting point. Through this project I came to see development not only as implementing features but also from the perspective of **a service that can be operated**. From now on I want to consider maintenance and operations from the implementation stage, and decide up front what to measure and record.
