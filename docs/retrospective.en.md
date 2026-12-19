@@ -2,7 +2,7 @@
 
 [한국어](retrospective.md) · **English** · [← Back to README](../README.en.md)
 
-These are the problems I ran into and solved myself while building QAIMA. I recorded the progress every week in the [R&D notes](https://app.notion.com/p/3eb9bf21767a809f8d8ac66344762409) (Korean) and documented each fix in its pull request.
+These are the problems I ran into and solved myself while building QAIMA. I recorded the progress every week in the [R&D notes](https://brainy-aunt-af7.notion.site/3eb9bf21767a809f8d8ac66344762409) (Korean) and documented each fix in its pull request.
 
 | # | Case | Related links |
 |---|---|---|
@@ -12,7 +12,7 @@ These are the problems I ran into and solved myself while building QAIMA. I reco
 | 4 | [A hidden exception sent me looking in the wrong place](#4-a-hidden-exception-sent-me-looking-in-the-wrong-place) | [PR #39](https://github.com/joony0905/QAIMA/pull/39) |
 | 5 | [LLM responses could fail at any time](#5-llm-responses-could-fail-at-any-time) | [PR #62](https://github.com/joony0905/QAIMA/pull/62) · [PR #64](https://github.com/joony0905/QAIMA/pull/64) · [PR #78](https://github.com/joony0905/QAIMA/pull/78) |
 | 6 | [Partial success instead of all-or-nothing](#6-partial-success-instead-of-all-or-nothing) | [PR #83](https://github.com/joony0905/QAIMA/pull/83) |
-| 7 | [I should have built the structure before the features](#7-i-should-have-built-the-structure-before-the-features) | [R&D notes](https://app.notion.com/p/3eb9bf21767a809f8d8ac66344762409) |
+| 7 | [I should have built the structure before the features](#7-i-should-have-built-the-structure-before-the-features) | [R&D notes](https://brainy-aunt-af7.notion.site/3eb9bf21767a809f8d8ac66344762409) |
 | 8 | [Translating financial theory into the user's language was the hardest part](#8-translating-financial-theory-into-the-users-language-was-the-hardest-part) | [PR #71](https://github.com/joony0905/QAIMA/pull/71) · [PR #91](https://github.com/joony0905/QAIMA/pull/91) |
 | 9 | [Deployment was not the end but another beginning](#9-deployment-was-not-the-end-but-another-beginning) | [PR #95](https://github.com/joony0905/QAIMA/pull/95) |
 
@@ -79,7 +79,7 @@ I learned that hiding an exception makes the problem show up in a completely dif
 Both Gemini and OpenAI kept returning parse failures, timeouts, token limit errors, and 500 errors. When I called the LLM for every article to score news sentiment, the token limit meant the scores never came back in full. In this service, I considered how reliably we could get LLM responses to be the most important part, and I spent the most time on it.
 - Reduced the data schema passed to the LLM, and retried with a shorter input for empty responses, timeouts, rate limits, and token overruns.
 - Added a rule-based explanation as a fallback so the calculated results are still shown when the LLM explanation fails.
-- Removed the LLM from news sentiment entirely and replaced it with a local model, fine-tuning KakaoBank's KF-DeBERTa in two stages. → [sentiment_lab](../sentiment_lab/README.md) (Korean)
+- Removed the LLM from news sentiment entirely and replaced it with a local model, fine-tuning KakaoBank's KF-DeBERTa in two stages. → [sentiment_lab](../sentiment_lab/README.en.md) (Korean)
 
 I learned that anything that depends on an outside service can break at any time, and the surest fix for a dependency I can reduce is **to bring it in-house**.
 

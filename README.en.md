@@ -8,7 +8,7 @@
 
 An investment analysis platform that brings scattered financial data together to analyze **stocks, market conditions, and portfolio risk**
 
-[▶ Demo video](https://www.youtube.com/watch?v=0Dcm3MYKPsI) · [Engineering details](docs/engineering.en.md) · [Challenges and lessons](docs/retrospective.en.md) · [ERD](docs/erd/overview.svg) · [Local setup](docs/local-setup.md)
+[▶ Demo video](https://www.youtube.com/watch?v=0Dcm3MYKPsI) · [Engineering details](docs/engineering.en.md) · [Challenges and lessons](docs/retrospective.en.md) · [ERD](docs/erd/overview.svg) · [Local setup (Korean)](docs/local-setup.md)
 
 Team of 3 · 2025.09 – 2026.06
 
@@ -33,7 +33,7 @@ Team of 3 · 2025.09 – 2026.06
 | Latency | Parallelized 12 internal APIs: **3,356 ms sequential → 1,468 ms parallel**, close to the slowest single API (1,467 ms) (mock experiment based on measured latencies) | [Details](docs/engineering.en.md#3-performance-benchmark) |
 | Data integration | Connected **9** financial data sources into one pipeline, loaded by scheduled batches and on-demand backfill, with **47 MySQL tables** versioned by Flyway | [Details](docs/engineering.en.md#5-financial-data-pipeline--on-demand-backfill) |
 | Resilience | Fallback and partial-success design that keeps the analysis running when external APIs fail, with automatic credit refunds when an analysis fails | [Details](docs/engineering.en.md#4-external-api-failure-isolation) |
-| AI | Fine-tuned our own financial news sentiment model to replace per-article LLM calls, reaching **Macro F1 0.774** on real news | [Details](sentiment_lab/README.md) |
+| AI | Fine-tuned our own financial news sentiment model to replace per-article LLM calls, reaching **Macro F1 0.774** on real news | [Details](sentiment_lab/README.en.md) |
 
 ---
 
@@ -137,13 +137,11 @@ The full story is in [Challenges and Lessons](docs/retrospective.en.md).
 ## Documents
 
 - **Specs and design**: [Requirements, functional and non-functional specs](https://brainy-aunt-af7.notion.site/43b9bf21767a81bb9f67d728376ed857) · [System specification (English)](https://brainy-aunt-af7.notion.site/43b9bf21767a8128ba1ddda9173688e7) · [Design (Figma)](https://www.figma.com/design/r66MrSuebxKz9MSil5P1uM/%EC%A1%B8%ED%94%84-%EA%B3%BD%EC%84%B1%ED%98%84?node-id=0-1) · [Spring internals](docs/Spring_architecture.png)
-- **API and DB**: [API reference (Swagger)](docs/api/index.html) · [OpenAPI JSON](docs/api/openapi.json) · [ERD guide](docs/erd/README.md) · [Full ERD](docs/erd/full.svg) · [Flyway migrations](backend/src/main/resources/db/migration)
+- **API and DB**: [API reference (Swagger)](docs/api/index.html) · [OpenAPI JSON](docs/api/openapi.json) · [ERD guide](docs/erd/README.en.md) · [Full ERD](docs/erd/full.svg) · [Flyway migrations](backend/src/main/resources/db/migration)
 - **Technical docs**: [Engineering details](docs/engineering.en.md) · [Challenges and lessons](docs/retrospective.en.md) · [Error codes](https://brainy-aunt-af7.notion.site/43b9bf21767a8107a27ecb3c45a6b031) · [Warning codes](https://brainy-aunt-af7.notion.site/43b9bf21767a81d2b45bd456fdb91913)
-- **Policies**: [Public policy document (English)](https://brainy-aunt-af7.notion.site/43b9bf21767a81e78701e81867956d2c) · [Policy index](policy/README.md) · [WebFlux and blocking I/O](policy/bounded.md) · [Analysis flow](policy/Feature_analysis_user_flow_policy.md) · [Data structure](policy/Feature_data_structure_policy.md) · [LLM explanation](policy/LLM_explain_policy.md) · [Cache](policy/cache_policy.md) · [ETL](policy/ETL_POLICY.md)
-- **Module guides**: [frontend](frontend/README.md) · [backend](backend/README.md) · [analysis](analysis/README.md) · [batch](batch/README.md) · [sentiment_lab](sentiment_lab/README.md)
-- **Records**: [R&D notes (Korean)](https://app.notion.com/p/3eb9bf21767a809f8d8ac66344762409)
-
-Documents in the repository other than this README, the engineering details, and the retrospective are written in Korean.
+- **Policies**: [Public policy document (English)](https://brainy-aunt-af7.notion.site/43b9bf21767a81e78701e81867956d2c) · Korean only: [Policy index](policy/README.md) · [WebFlux and blocking I/O](policy/bounded.md) · [Analysis flow](policy/Feature_analysis_user_flow_policy.md) · [Data structure](policy/Feature_data_structure_policy.md) · [LLM explanation](policy/LLM_explain_policy.md) · [Cache](policy/cache_policy.md) · [ETL](policy/ETL_POLICY.md)
+- **Module guides**: [frontend](frontend/README.en.md) · [backend](backend/README.en.md) · [analysis](analysis/README.en.md) · [batch](batch/README.en.md) · [sentiment_lab](sentiment_lab/README.en.md)
+- **Records**: [R&D notes (Korean)](https://brainy-aunt-af7.notion.site/3eb9bf21767a809f8d8ac66344762409)
 
 ## Running Locally
 

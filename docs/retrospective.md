@@ -2,7 +2,7 @@
 
 **한국어** · [English](retrospective.en.md) · [← README로 돌아가기](../README.md)
 
-QAIMA를 만들면서 제가 직접 부딪히고 해결한 문제들입니다. 진행 과정은 매주 [연구개발노트](https://app.notion.com/p/3eb9bf21767a809f8d8ac66344762409)에 기록했고, 해결한 내용은 각 Pull Request에 남겼습니다.
+QAIMA를 만들면서 제가 직접 부딪히고 해결한 문제들입니다. 진행 과정은 매주 [연구개발노트](https://brainy-aunt-af7.notion.site/3eb9bf21767a809f8d8ac66344762409)에 기록했고, 해결한 내용은 각 Pull Request에 남겼습니다.
 
 | # | 사례 | 관련 링크 |
 |---|---|---|
@@ -12,7 +12,7 @@ QAIMA를 만들면서 제가 직접 부딪히고 해결한 문제들입니다. �
 | 4 | [숨겨 둔 예외 때문에 엉뚱한 곳을 찾고 있었습니다](#4-숨겨-둔-예외-때문에-엉뚱한-곳을-찾고-있었습니다) | [PR #39](https://github.com/joony0905/QAIMA/pull/39) |
 | 5 | [LLM 응답은 언제든 실패할 수 있었습니다](#5-llm-응답은-언제든-실패할-수-있었습니다) | [PR #62](https://github.com/joony0905/QAIMA/pull/62) · [PR #64](https://github.com/joony0905/QAIMA/pull/64) · [PR #78](https://github.com/joony0905/QAIMA/pull/78) |
 | 6 | [전부 성공 아니면 실패 대신, 부분 성공을 택했습니다](#6-전부-성공-아니면-실패-대신-부분-성공을-택했습니다) | [PR #83](https://github.com/joony0905/QAIMA/pull/83) |
-| 7 | [기능보다 구조를 먼저 잡았어야 했습니다](#7-기능보다-구조를-먼저-잡았어야-했습니다) | [연구개발노트](https://app.notion.com/p/3eb9bf21767a809f8d8ac66344762409) |
+| 7 | [기능보다 구조를 먼저 잡았어야 했습니다](#7-기능보다-구조를-먼저-잡았어야-했습니다) | [연구개발노트](https://brainy-aunt-af7.notion.site/3eb9bf21767a809f8d8ac66344762409) |
 | 8 | [금융 이론을 사용자의 언어로 옮기는 게 가장 어려웠습니다](#8-금융-이론을-사용자의-언어로-옮기는-게-가장-어려웠습니다) | [PR #71](https://github.com/joony0905/QAIMA/pull/71) · [PR #91](https://github.com/joony0905/QAIMA/pull/91) |
 | 9 | [배포는 끝이 아니라 또 다른 시작이었습니다](#9-배포는-끝이-아니라-또-다른-시작이었습니다) | [PR #95](https://github.com/joony0905/QAIMA/pull/95) |
 

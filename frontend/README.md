@@ -1,5 +1,7 @@
 # React 프론트엔드
 
+**한국어** · [English](README.en.md)
+
 Windows에서 실행합니다. React 19, TypeScript 5.9, Vite 7 기반이며 실제 버전은 package-lock.json을 기준으로 합니다.
 
 ## 실행
@@ -27,6 +29,6 @@ Vite의 /api 프록시는 Windows의 로컬 Spring 서버로 전달합니다. �
 
 파일명에 Mock이 포함되어 있어도 실제 API 호출 코드를 포함합니다. 파일명만으로 더미 구현이라고 판단하지 않습니다.
 
-apiClient.ts는 메모리 access token을 첨부하고, 401 발생 시 refresh cookie로 한 번 갱신하여 재시도합니다. 동시 refresh 요청은 하나의 Promise로 공유합니다. 이 동작의 전체 브라우저 회귀 검증은 아직 남아 있습니다.
+apiClient.ts는 메모리 access token을 첨부하고, 401 발생 시 refresh cookie로 한 번 갱신하여 재시도합니다. 동시 refresh 요청은 하나의 Promise로 공유합니다.
 
 Feature 3 화면의 위험 점수·현금 상한은 localStorage의 전용 키에 저장합니다. 이는 공식 사용자 프로필을 갱신하는 API와 별도입니다. 투자 설명 수준은 초급자·중급자·고급자·전문가 4단계입니다.

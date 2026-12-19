@@ -504,7 +504,7 @@ Validation results of the 2nd-stage model (95 real news articles: 16 negative ·
 |---:|---:|---:|---:|---:|
 | 83.2% | 0.774 | 0.743 | 0.889 | 0.690 |
 
-Because the validation set is small and mostly neutral, the positive and negative scores can vary considerably. The training process, preprocessing, and follow-up verification are documented in [sentiment_lab](../sentiment_lab/README.md) (Korean).
+Because the validation set is small and mostly neutral, the positive and negative scores can vary considerably. The training process, preprocessing, and follow-up verification are documented in [sentiment_lab](../sentiment_lab/README.en.md) (Korean).
 
 #### LLM Explanation
 

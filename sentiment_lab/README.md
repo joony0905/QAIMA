@@ -1,5 +1,7 @@
 # sentiment-lab
 
+**한국어** · [English](README.en.md)
+
 - `sentiment-lab`은 QAIMA 운영 코드와 분리된 뉴스 감성 모델 실험/학습용 sandbox입니다.  
 실험 코드, 데이터 전처리, 학습, 평가, 단건 추론 테스트를 독립적으로 수행하고, 나중에 검증된 모델과 최소 추론 모듈만 `qaima/analysis/`로 옮기는 것을 전제로 합니다.
 
