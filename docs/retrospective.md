@@ -1,6 +1,6 @@
 # 어려웠던 점과 배운 점
 
-[← README로 돌아가기](../README.md)
+**한국어** · [English](retrospective.en.md) · [← README로 돌아가기](../README.md)
 
 QAIMA를 만들면서 제가 직접 부딪히고 해결한 문제들입니다. 진행 과정은 매주 [연구개발노트](https://app.notion.com/p/3eb9bf21767a809f8d8ac66344762409)에 기록했고, 해결한 내용은 각 Pull Request에 남겼습니다.
 

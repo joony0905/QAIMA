@@ -1,6 +1,6 @@
 # QAIMA 기술 상세
 
-[← README로 돌아가기](../README.md)
+**한국어** · [English](engineering.en.md) · [← README로 돌아가기](../README.md)
 
 QAIMA를 만들며 내린 설계 결정과 문제 해결 과정을 정리한 문서입니다.
 
