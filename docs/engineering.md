@@ -20,16 +20,16 @@ QAIMA를 만들며 내린 설계 결정과 문제 해결 과정을 정리한 문
 
 ```mermaid
 flowchart TD
-    Client[React Client] --> Controller[API Controller]
-    Controller --> Service[Service Layer]
+    Client[React 클라이언트] --> Controller[API 컨트롤러]
+    Controller --> Service[서비스 계층]
 
-    Service --> Repository[Repository Layer]
-    Service --> External[External API Client]
-    Service --> Cache[Redis Cache]
-    Service --> Analysis[FastAPI Analysis Engine]
+    Service --> Repository[레포지토리 계층]
+    Service --> External[외부 API 클라이언트]
+    Service --> Cache[Redis 캐시]
+    Service --> Analysis[FastAPI 분석 엔진]
 
     Repository --> MySQL[(MySQL)]
-    External --> Providers[Financial Data Providers]
+    External --> Providers[금융 데이터 제공처]
 ```
 
 API Controller는 요청 검증과 응답 구성을 담당하며, Service 계층에서 금융 데이터 조회 및 분석 흐름을 조립합니다.
@@ -72,8 +72,8 @@ flowchart TD
     Reactor --> Blocking[boundedElastic]
     Reactor --> Redis[ReactiveRedisTemplate]
 
-    WebClient --> External[External Financial APIs]
-    WebClient --> FastAPI[FastAPI Analysis Engine]
+    WebClient --> External[외부 금융 API]
+    WebClient --> FastAPI[FastAPI 분석 엔진]
 
     Blocking --> JPA[JPA / Hibernate]
     JPA --> MySQL[(MySQL)]
@@ -255,17 +255,17 @@ QAIMA는 여러 외부 금융 데이터 제공처와 분석 서버를 활용합�
 
 ```mermaid
 flowchart TD
-    Request[Financial Data Request] --> DB[(MySQL)]
-    DB --> Check{Data Available and Valid?}
+    Request[금융 데이터 요청] --> DB[(MySQL)]
+    DB --> Check{데이터가 있고 유효한가?}
 
-    Check -->|Yes| Response[Return Data]
-    Check -->|No| KIS[KIS API]
+    Check -->|예| Response[데이터 반환]
+    Check -->|아니오| KIS[KIS API]
 
-    KIS -->|Success| Save[Store Missing Data]
-    KIS -->|Failure| Marketstack[Marketstack API]
+    KIS -->|성공| Save[누락 데이터 저장]
+    KIS -->|실패| Marketstack[Marketstack API]
 
-    Marketstack -->|Success| Save
-    Marketstack -->|Failure| Degraded[Existing Data or Error Response]
+    Marketstack -->|성공| Save
+    Marketstack -->|실패| Degraded[기존 데이터 또는 오류 응답]
 
     Save --> Response
     Degraded --> Response
@@ -289,15 +289,15 @@ QAIMA는 외부 금융 데이터를 정기적으로 수집하는 배치 작업�
 
 ```mermaid
 flowchart LR
-    Providers[Financial Data Providers] --> Batch[Scheduled Batch]
-    Batch --> Transform[Data Normalization]
+    Providers[금융 데이터 제공처] --> Batch[정기 배치]
+    Batch --> Transform[데이터 정규화]
     Transform --> MySQL[(MySQL)]
 
-    User[User Request] --> Service[Financial Data Service]
+    User[사용자 요청] --> Service[금융 데이터 서비스]
     Service --> MySQL
-    Service --> Check{Missing or Stale Data?}
-    Check -->|Yes| Providers
-    Check -->|No| Result[Analysis Input]
+    Service --> Check{누락되었거나 오래된 데이터인가?}
+    Check -->|예| Providers
+    Check -->|아니오| Result[분석 입력]
     MySQL --> Result
 ```
 
@@ -380,30 +380,30 @@ $$
 
 ```mermaid
 flowchart TD
-    A[Portfolio Holdings] --> B[Spring Data Assembly]
+    A[보유 종목] --> B[Spring 데이터 조립]
 
-    B --> C[Stock Price Series]
-    B --> D[Benchmark Series]
-    B --> E[Risk-free Rate]
-    B --> F[Investor Risk Profile]
+    B --> C[종목 가격 시계열]
+    B --> D[벤치마크 시계열]
+    B --> E[무위험수익률]
+    B --> F[투자 성향]
 
-    C --> G[FastAPI Analysis]
+    C --> G[FastAPI 분석]
     D --> G
     E --> G
     F --> G
 
-    G --> H[Return Normalization]
-    H --> I[Expected Return Estimation]
-    H --> J[Covariance Estimation]
+    G --> H[수익률 정규화]
+    H --> I[기대수익률 추정]
+    H --> J[공분산 추정]
 
-    I --> K[Constrained Optimization]
+    I --> K[제약조건 최적화]
     J --> K
 
-    K --> L[Efficient Frontier]
-    K --> M[Optimal Portfolios]
-    K --> N[Risk Contribution]
+    K --> L[효율적 프론티어]
+    K --> M[최적 포트폴리오]
+    K --> N[위험 기여도]
 
-    L --> O[Analysis Report]
+    L --> O[분석 리포트]
     M --> O
     N --> O
 ```
@@ -457,14 +457,14 @@ QAIMA의 AI 분석은 정량 분석과 자연어 설명의 역할을 구분하�
 
 ```mermaid
 flowchart LR
-    Data[Financial Data] --> Quant[Quantitative Analysis]
-    News[Financial News] --> Sentiment[Sentiment Model]
+    Data[금융 데이터] --> Quant[정량 분석]
+    News[금융 뉴스] --> Sentiment[감성분석 모델]
 
-    Quant --> Context[Structured Analysis Results]
+    Quant --> Context[구조화된 분석 결과]
     Sentiment --> Context
 
-    Context --> Explain[Natural Language Explanation]
-    Explain --> Report[Analysis Report]
+    Context --> Explain[자연어 설명]
+    Explain --> Report[분석 리포트]
 ```
 
 기업 재무 데이터, 기술적 지표, 포트폴리오 위험 등의 핵심 수치는 정량 계산 엔진에서 산출합니다.
@@ -504,16 +504,16 @@ LLM은 계산된 수치와 데이터의 한계를 입력으로 받아 설명 문
 
 ```mermaid
 flowchart TD
-    A[Analysis Request] --> B[Authentication]
-    B --> C[Credit Deduction]
-    C --> D[Data Assembly]
-    D --> E[Analysis Engine]
+    A[분석 요청] --> B[인증]
+    B --> C[크레딧 차감]
+    C --> D[데이터 조립]
+    D --> E[분석 엔진]
 
-    E -->|Success| F[Save Report]
-    E -->|Failure| G[Credit Refund]
+    E -->|성공| F[리포트 저장]
+    E -->|실패| G[크레딧 환불]
 
-    F --> H[Return Analysis Result]
-    G --> I[Return Error]
+    F --> H[분석 결과 반환]
+    G --> I[오류 반환]
 ```
 
 분석 실패 시 사용자에게 크레딧을 환불하고, 성공한 분석 결과는 사용자별 리포트로 저장합니다.

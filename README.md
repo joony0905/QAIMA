@@ -56,11 +56,11 @@
 
 ### 3. 포트폴리오 분석 · 위험 구조
 
-현대 포트폴리오 이론과 CAPM으로 보유 종목의 변동성, 상관관계, 위험 기여도를 분석합니다. 증권특성선(SCL)과 증권시장선(SML)으로 종목별 시장 민감도와 기대수익률을 진단하고, 투자 성향에 맞는 효율적 투자선과 자산배분을 비교합니다.
+현대 포트폴리오 이론과 CAPM으로 보유 종목의 변동성, 상관관계, 위험 기여도를 분석합니다. 증권특성선(SCL)과 증권시장선(SML)으로 종목별 시장 민감도와 기대수익률을 진단하고, 투자 성향에 맞는 효율적 프론티어과 자산배분을 비교합니다.
 
-![포트폴리오 분석 → 변동성 기반 분석 → 관측 탭과 효율적 투자선](docs/media/portfolio-analysis.gif)
+![포트폴리오 분석 → 변동성 기반 분석 → 관측 탭과 효율적 프론티어](docs/media/portfolio-analysis.gif)
 
-▶ 시연: [포트폴리오 구성 10:55](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=655s) · [투자 성향 설정 10:59](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=659s) · [SCL·SML 진단 12:14](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=734s) · [효율적 투자선 12:15](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=735s)
+▶ 시연: [포트폴리오 구성 10:55](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=655s) · [투자 성향 설정 10:59](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=659s) · [SCL·SML 진단 12:14](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=734s) · [효율적 프론티어 12:15](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=735s)
 
 ### 4. 금융 용어 사전 · 공통 기능
 
