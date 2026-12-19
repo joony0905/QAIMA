@@ -8,7 +8,7 @@
 
 [▶ 시연 영상](https://www.youtube.com/watch?v=0Dcm3MYKPsI) · [기술 상세](docs/engineering.md) · [어려웠던 점과 배운 점](docs/retrospective.md) · [ERD](docs/erd/overview.svg) · [로컬 실행](docs/local-setup.md)
 
-경북대학교 소프트웨어학과 졸업프로젝트 · 3인 팀 · 2025.09 ~ 2026.06
+3인 팀 · 2025.09 ~ 2026.06
 
 ~~stockpt.ai.kr 배포 · 운영 시험 (2026.07 ~ 2026.08)~~ → 현재 배포 중단
 
