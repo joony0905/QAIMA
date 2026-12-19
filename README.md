@@ -30,7 +30,7 @@
 | 영역 | 내용 | |
 |---|---|---|
 | 응답 속도 | 내부 API 12개를 병렬화해 **순차 3,356ms → 병렬 1,468ms**. 가장 느린 API(1,467ms) 수준까지 단축 (실측 지연 기반 Mock 실험) | [상세](docs/engineering.md#3-performance-benchmark) |
-| 데이터 통합 | 금융 데이터 소스 **9개**를 하나의 파이프라인으로 연결, MySQL **47개 테이블**(Flyway 51개 버전), 산업코드 **약 1,600개** 수작업 매핑 | [상세](docs/engineering.md#5-financial-data-pipeline--on-demand-backfill) |
+| 데이터 통합 | 금융 데이터 소스 **9개**를 하나의 파이프라인으로 연결, 정기 배치와 요청 시 Backfill로 적재, MySQL **47개 테이블**을 Flyway로 버전 관리 | [상세](docs/engineering.md#5-financial-data-pipeline--on-demand-backfill) |
 | 장애 대응 | 외부 API가 실패해도 분석을 이어가는 Fallback과 부분 성공 구조, 분석 실패 시 크레딧 자동 환불 | [상세](docs/engineering.md#4-external-api-failure-isolation) |
 | AI | 금융 뉴스 감성 모델을 직접 파인튜닝해 기사별 LLM 호출을 대체, 실제 뉴스 기준 **Macro F1 0.774** | [상세](sentiment_lab/README.md) |
 
@@ -56,11 +56,11 @@
 
 ### 3. 포트폴리오 분석 · 위험 구조
 
-현대 포트폴리오 이론과 CAPM으로 보유 종목의 변동성, 상관관계, 위험 기여도를 분석하고 투자 성향에 맞는 효율적 투자선과 자산배분을 비교합니다.
+현대 포트폴리오 이론과 CAPM으로 보유 종목의 변동성, 상관관계, 위험 기여도를 분석합니다. 증권특성선(SCL)과 증권시장선(SML)으로 종목별 시장 민감도와 기대수익률을 진단하고, 투자 성향에 맞는 효율적 투자선과 자산배분을 비교합니다.
 
 ![포트폴리오 분석 → 변동성 기반 분석 → 관측 탭과 효율적 투자선](docs/media/portfolio-analysis.gif)
 
-▶ 시연: [포트폴리오 구성 10:55](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=655s) · [투자 성향 설정 10:59](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=659s) · [효율적 투자선 12:13](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=733s)
+▶ 시연: [포트폴리오 구성 10:55](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=655s) · [투자 성향 설정 10:59](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=659s) · [SCL·SML 진단 12:14](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=734s) · [효율적 투자선 12:15](https://www.youtube.com/watch?v=0Dcm3MYKPsI&t=735s)
 
 ### 4. 금융 용어 사전 · 공통 기능
 
@@ -100,18 +100,18 @@
 
 ## 어려웠던 점과 배운 점
 
-| 어려웠던 점 | 해결 | 배운 점 |
+| 겪은 문제 | 이렇게 해결했습니다 | 배운 점 |
 |---|---|---|
-| **WebFlux 실행 모델**<br>Mono 중복 구독으로 외부 API 중복 호출, `@Transactional`이 구독 시점과 어긋남 | `.cache()`로 중복 구독 차단, JPA는 boundedElastic + TransactionTemplate으로 격리 | 비동기는 문법보다 **언제 실행되는지**를 먼저 이해해야 했다 |
-| **세 레이어의 계약 불일치**<br>snake/camel 혼용으로 DTO 바인딩 실패, FastAPI 422 | 레이어별 관례 유지 + 경계에서만 변환, silent null 금지 | 작은 필드 하나가 전체 흐름을 멈춘다. 계약은 **처음에 정할 정책**이었다 |
-| **시간축 불일치**<br>같은 일봉인데 차트마다 timestamp가 달라 동기화 실패, UTC 변환으로 하루 밀림 | KST 거래일 key를 차트들이 공유, 공통 시간축 정책 도입 | 미리 정하지 못한 정책은 기능마다 **같은 오류로 반복**됐다 |
-| **숨겨진 예외**<br>유사 종목 결과가 비어 있는데 원인이 보이지 않음 | LAZY 로딩 예외를 삼키던 코드 수정(join fetch), 날짜 타입 일관 유지 | 예외를 숨기면 원인이 데이터 부족처럼 **왜곡**된다. 단계별 검증 지점이 필요하다 |
-| **LLM 응답 불안정**<br>parse fail, timeout, 토큰 초과, 500 오류 반복 | 스키마 축소와 축약 재시도, 결정론적 설명 Fallback, 감성분석은 로컬 모델로 전환 | 외부 의존을 줄일 수 있는 부분은 **직접 가져오는 것**이 답이었다 |
-| **기능 먼저 만든 대가**<br>구조 없이 기능을 붙이자 기존 기능까지 불안정, 병합 충돌 반복 | Feature 3은 책임 분리부터 설계, "컴파일·테스트 후 상세 PR" git 정책 | 빨리 가려다 오히려 느려졌다. **뼈대와 소통**이 먼저다 |
+| **WebFlux 실행 모델**<br>Mono를 여러 번 구독해 외부 API가 중복 호출되고, `@Transactional`이 실제 쿼리 시점과 어긋났습니다 | 재사용 Mono에 `.cache()`를 적용하고, JPA 작업은 boundedElastic과 TransactionTemplate으로 분리했습니다 | 비동기는 문법보다 **언제 실행되는지**를 먼저 이해해야 한다는 걸 알게 됐습니다 |
+| **세 서버의 계약 불일치**<br>snake_case와 camelCase가 섞여 DTO 바인딩이 실패하고 FastAPI에서 422가 났습니다 | 레이어별 표기는 유지하고 경계에서만 변환하도록 정하고, 빈 값은 null 대신 예외로 처리했습니다 | 계약은 기능을 다 만든 뒤가 아니라 **처음에 정해야 하는 정책**이었습니다 |
+| **시간축 불일치**<br>같은 일봉인데 차트마다 시간이 달라 동기화가 깨지고, UTC 변환으로 기간이 하루씩 밀렸습니다 | KST 거래일 key를 모든 차트가 공유하게 하고, 공통 시간축 정책을 만들었습니다 | 미리 정하지 못한 정책은 기능마다 **같은 오류로 반복해서** 돌아왔습니다 |
+| **숨겨 둔 예외**<br>유사 종목 결과가 비어 있어 데이터 부족인 줄 알고 엉뚱한 곳을 찾았습니다 | 예외를 null로 삼키던 코드를 고치고(join fetch), 날짜 타입을 전 구간에서 통일했습니다 | 예외를 숨기면 원인이 다른 모습으로 나타납니다. 이후 **단계마다 검증 지점**을 남기고 있습니다 |
+| **LLM 응답 불안정**<br>parse fail, timeout, 토큰 초과, 500 오류가 반복됐습니다 | 입력 스키마를 줄여 재시도하고 규칙 기반 설명을 대체 경로로 두었으며, 감성분석은 로컬 모델로 바꿨습니다 | 줄일 수 있는 외부 의존은 **직접 가져오는 게** 가장 확실했습니다 |
+| **기능부터 만든 대가**<br>구조 없이 기능을 붙이자 기존 기능까지 흔들리고 병합 충돌이 반복됐습니다 | Feature 3은 책임 분리부터 설계했고, "컴파일·테스트 후 상세 PR" 규칙을 팀에 도입했습니다 | 빨리 가려다 오히려 느려졌습니다. **뼈대를 먼저 잡고 자주 맞춰 보는 것**이 먼저였습니다 |
 
-> 프로젝트를 마무리하며 기능을 하나씩 구현하는 것보다 전체 기능이 같은 흐름과 계약 안에서 연결되는 것이 훨씬 중요하다는 것을 느꼈습니다. 배포는 끝이 아니라 또 다른 시작점이었고, 앞으로는 구현 단계부터 유지보수성과 운영 흐름을 함께 고려하려 합니다.
+프로젝트를 마무리하면서, 기능을 하나씩 만드는 것보다 모든 기능이 같은 흐름과 계약 안에서 연결되는 것이 훨씬 중요하다는 걸 느꼈습니다. 배포 역시 끝이 아니라 또 다른 시작이었고, 앞으로는 구현 단계부터 유지보수와 운영을 함께 고려하려 합니다.
 
-사례별 문제 → 원인 → 해결 → 배운 점과 근거(연구개발노트 쪽수, PR)는 [어려웠던 점과 배운 점 전체](docs/retrospective.md)에 정리했습니다.
+더 자세한 과정은 [어려웠던 점과 배운 점](docs/retrospective.md)에 정리했습니다.
 
 ## 기술 스택
 
@@ -138,7 +138,7 @@
 - **설계**: [기술 상세](docs/engineering.md) · [어려웠던 점과 배운 점](docs/retrospective.md) · [시스템 아키텍처](docs/architecture.md) · [기능 명세](docs/features.md) · [ERD](docs/erd/overview.svg)
 - **정책**: [WebFlux·Blocking I/O](policy/bounded.md) · [분석 흐름](policy/Feature_analysis_user_flow_policy.md) · [데이터 구조](policy/Feature_data_structure_policy.md) · [LLM 설명](policy/LLM_explain_policy.md)
 - **검증**: [검증 보고서](docs/verification.md) · [결함 기록](docs/findings.md) · [QA 진행 기록](tests/QA_PROGRESS_2026-09-28.md) · [감성 모델 실험](sentiment_lab/README.md)
-- **기록**: [연구개발노트](https://app.notion.com/p/3eb9bf21767a809f8d8ac66344762409) · [시스템 명세](https://app.notion.com/p/3909bf21767a80efa350d82764e0a367) · [Dear Fintech 기술 블로그](https://joonycoding.tistory.com)
+- **기록**: [연구개발노트](https://app.notion.com/p/3eb9bf21767a809f8d8ac66344762409) · [시스템 명세](https://app.notion.com/p/3909bf21767a80efa350d82764e0a367)
 
 ## 실행
 
