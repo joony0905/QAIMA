@@ -110,7 +110,7 @@ Links financial terms on analysis screens to a dictionary, and provides login (J
 | **Unstable LLM responses**<br>Parse failures, timeouts, token limits, and 500 errors kept happening | Retried with a smaller input schema, added a rule-based explanation as a fallback, and moved sentiment analysis to a local model | The surest fix for an external dependency I can reduce is **to bring it in-house** |
 | **The cost of building features first**<br>Adding features without structure destabilized existing ones and caused repeated merge conflicts | Designed Feature 3 around clear responsibilities from the start and introduced a team rule: "compile and test, then open a detailed PR" | Trying to go fast made us slower. **Setting up the skeleton first and syncing often** comes first |
 
-Wrapping up the project, I realized that connecting every feature within the same flow and contracts matters far more than building features one by one. Deployment was not the end but another starting point, and from now on I want to consider maintenance and operations from the implementation stage.
+Wrapping up the project, I realized that connecting every feature within the same flow and contracts matters far more than building features one by one. Deployment was not the end but another starting point. I regret not recording any metrics during the trial operation, so from now on I want to consider maintenance, operations, and what to measure from the implementation stage.
 
 The full story is in [Challenges and Lessons](docs/retrospective.en.md).
 
