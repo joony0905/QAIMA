@@ -136,11 +136,10 @@
 
 ## 문서
 
-- **명세·설계**: [요구사항·기능·비기능 명세](https://brainy-aunt-af7.notion.site/43b9bf21767a81bb9f67d728376ed857) · [시스템 명세](https://app.notion.com/p/3909bf21767a80efa350d82764e0a367) · [디자인 (Figma)](https://www.figma.com/design/r66MrSuebxKz9MSil5P1uM/%EC%A1%B8%ED%94%84-%EA%B3%BD%EC%84%B1%ED%98%84?node-id=0-1) · [시스템 아키텍처](docs/architecture.md) · [Spring 내부 구조](docs/Spring_architecture.png) · [기능 명세](docs/features.md)
+- **명세·설계**: [요구사항·기능·비기능 명세](https://brainy-aunt-af7.notion.site/43b9bf21767a81bb9f67d728376ed857) · [시스템 명세](https://app.notion.com/p/3909bf21767a80efa350d82764e0a367) · [디자인 (Figma)](https://www.figma.com/design/r66MrSuebxKz9MSil5P1uM/%EC%A1%B8%ED%94%84-%EA%B3%BD%EC%84%B1%ED%98%84?node-id=0-1) · [Spring 내부 구조](docs/Spring_architecture.png)
 - **API·DB**: [API 명세 (Swagger)](docs/api/index.html) · [OpenAPI JSON](docs/api/openapi.json) · [ERD 안내](docs/erd/README.md) · [전체 ERD](docs/erd/full.svg) · [Flyway 마이그레이션](backend/src/main/resources/db/migration)
 - **기술 문서**: [기술 상세](docs/engineering.md) · [어려웠던 점과 배운 점](docs/retrospective.md) · [예외처리 코드표 (Error·Warning)](https://brainy-aunt-af7.notion.site/43b9bf21767a81f780d2fd7af4d6d7a0)
 - **정책**: [공개 정책 문서](https://brainy-aunt-af7.notion.site/QAIMA-3909bf21767a8059b134f315baf74c71) · [정책 인덱스](policy/README.md) · [WebFlux·Blocking I/O](policy/bounded.md) · [분석 흐름](policy/Feature_analysis_user_flow_policy.md) · [데이터 구조](policy/Feature_data_structure_policy.md) · [LLM 설명](policy/LLM_explain_policy.md) · [캐시](policy/cache_policy.md) · [ETL](policy/ETL_POLICY.md)
-- **검증**: [검증 보고서](docs/verification.md) · [요구사항 추적표](docs/traceability.md) · [결함 기록](docs/findings.md) · [QA 인덱스](tests/README.md) · [QA 진행 기록](tests/QA_PROGRESS_2026-09-28.md) · [장애·Fallback 검증](tests/FALLBACK_QA_HANDOFF.md)
 - **모듈별 안내**: [frontend](frontend/README.md) · [backend](backend/README.md) · [analysis](analysis/README.md) · [batch](batch/README.md) · [sentiment_lab](sentiment_lab/README.md)
 - **기록**: [연구개발노트](https://app.notion.com/p/3eb9bf21767a809f8d8ac66344762409)
 

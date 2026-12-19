@@ -12,7 +12,7 @@ This document covers the design decisions and problem-solving behind QAIMA.
 | Data | [5. Data pipeline](#5-financial-data-pipeline--on-demand-backfill) · [6. Financial data integrity](#6-financial-data-integrity) · [Database design](#database-design) |
 | Analysis | [7. Portfolio optimization](#7-portfolio-optimization-engine) · [8. AI analysis](#8-ai-analysis-pipeline) |
 | Service design | [10. Regulation-aware design](#10-regulation-aware-report-design) · [11. Authentication security](#11-authentication-security) · [12. Cache policy](#12-market-hours-cache-policy) |
-| Quality | [Testing & Verification](#testing--verification) · [Project Structure](#project-structure) |
+| Structure | [Project Structure](#project-structure) |
 
 ---
 
@@ -299,12 +299,6 @@ The frontend never shows raw Warning codes. It converts them into sentences user
 
 The full list is in the [Error code table](https://brainy-aunt-af7.notion.site/43b9bf21767a8107a27ecb3c45a6b031), the [Warning code table](https://brainy-aunt-af7.notion.site/43b9bf21767a81d2b45bd456fdb91913), and in the source: [ErrorCode](../backend/src/main/java/com/qaima/common/ErrorCode.java) · [Feat2WarningCode](../backend/src/main/java/com/qaima/common/Feat2WarningCode.java) · [NewsWarningCodes](../backend/src/main/java/com/qaima/common/NewsWarningCodes.java).
 
-During QA, I also found that even when the backend completed the analysis, the fail-fast behavior of Promise.all on the frontend could turn a supplementary API failure into a failure of the whole screen.
-
-This showed that failure isolation is not only a server-side policy; it has to cover how the frontend assembles results as well.
-
-[Feature 2 browser failure test record (Korean)](../frontend/tests/browser-feature2-server.md)
-
 ---
 
 ### 5. Financial Data Pipeline & On-demand Backfill
@@ -542,7 +536,7 @@ flowchart TD
 
 When an analysis fails, the user's credits are refunded, and successful results are saved as per-user reports.
 
-Partial failures and save failures are handled by their own policies, and the existing QA documents record the known limits of exception handling and the remaining improvements.
+Partial failures and save failures are handled by their own policies.
 
 ---
 
@@ -611,33 +605,6 @@ The main domains are:
 Database schema changes are versioned with Flyway.
 
 [Full ERD](erd/overview.svg)
-
----
-
-## Testing & Verification
-
-To verify the features and data processing paths, I ran unit tests, API tests, and browser integration tests.
-
-The main areas verified are:
-
-- Financial data lookup and fallback
-- Technical indicator calculation
-- Financial data processing
-- Portfolio expected return and risk calculation
-- Portfolio optimization constraints
-- Authentication and user permissions
-- Credit deduction and refunds
-- External API failures and partial failures
-- Saving analysis reports
-- Browser rendering and PDF download
-
-As of 2026-09-28, I ran failure- and fallback-focused integration QA as 30 bundles with **632 scenarios**. 481 passed, and the 151 failures were recorded as defects with their reproduction conditions and causes. The failures include missing partial-failure warnings, missing credit refunds during outages, and display errors in saved reports.
-
-Known defects and unverified areas are recorded in separate QA documents (Korean).
-
-- [Verification](verification.md)
-- [Findings](findings.md)
-- [QA Progress](../tests/QA_PROGRESS_2026-09-28.md)
 
 ---
 

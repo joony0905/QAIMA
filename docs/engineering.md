@@ -12,7 +12,7 @@ QAIMA를 만들며 내린 설계 결정과 문제 해결 과정을 정리한 문
 | 데이터 | [5. 데이터 파이프라인](#5-financial-data-pipeline--on-demand-backfill) · [6. 재무 데이터 정합성](#6-financial-data-integrity) · [DB 설계](#database-design) |
 | 분석 | [7. 포트폴리오 최적화](#7-portfolio-optimization-engine) · [8. AI 분석](#8-ai-analysis-pipeline) |
 | 서비스 설계 | [10. 규제 대응](#10-regulation-aware-report-design) · [11. 인증 보안](#11-authentication-security) · [12. 캐시 정책](#12-market-hours-cache-policy) |
-| 품질 | [Testing & Verification](#testing--verification) · [Project Structure](#project-structure) |
+| 구조 | [Project Structure](#project-structure) |
 
 ---
 
@@ -299,12 +299,6 @@ Fallback을 탈지, 부분 결과로 응답할지, 분석을 실패로 끝낼지
 
 전체 코드는 [예외처리 코드표](https://brainy-aunt-af7.notion.site/43b9bf21767a81f780d2fd7af4d6d7a0)와 소스의 [ErrorCode](../backend/src/main/java/com/qaima/common/ErrorCode.java) · [Feat2WarningCode](../backend/src/main/java/com/qaima/common/Feat2WarningCode.java) · [NewsWarningCodes](../backend/src/main/java/com/qaima/common/NewsWarningCodes.java)에 정리되어 있습니다.
 
-또한 QA 과정에서 백엔드가 정상적으로 분석을 완료하더라도 프론트엔드 Promise.all의 fail-fast 특성으로 인해 보조 API의 실패가 전체 화면의 실패로 전파될 수 있음을 확인했습니다.
-
-이를 통해 장애 격리는 개별 서버에만 적용되는 정책이 아니라 프론트엔드의 결과 조립 과정까지 고려해야 한다는 점을 확인했습니다.
-
-[Feature 2 브라우저 장애 검증 기록](../frontend/tests/browser-feature2-server.md)
-
 ---
 
 ### 5. Financial Data Pipeline & On-demand Backfill
@@ -542,7 +536,7 @@ flowchart TD
 
 분석 실패 시 사용자에게 크레딧을 환불하고, 성공한 분석 결과는 사용자별 리포트로 저장합니다.
 
-부분 실패와 저장 실패는 각각의 처리 정책에 따라 구분하며, 기존 QA 문서에는 확인된 예외 처리의 한계와 개선 과제를 기록했습니다.
+부분 실패와 저장 실패는 각각의 처리 정책에 따라 구분합니다.
 
 ---
 
@@ -612,33 +606,6 @@ DB가 유출되더라도 Refresh Token과 비밀번호 원문은 복원할 수 �
 
 [전체 ERD](erd/overview.svg)
 
-
----
-
-## Testing & Verification
-
-프로젝트의 기능 및 데이터 처리 경로를 검증하기 위해 단위 테스트, API 테스트, 브라우저 통합 검증을 수행했습니다.
-
-주요 검증 대상은 다음과 같습니다.
-
-- 금융 데이터 조회 및 Fallback
-- 기술적 지표 계산
-- 재무 데이터 처리
-- 포트폴리오 기대수익률 및 위험 계산
-- 포트폴리오 최적화 제약조건
-- 인증 및 사용자 권한
-- 크레딧 차감과 환불
-- 외부 API 장애 및 부분 실패
-- 분석 리포트 저장
-- 브라우저 렌더링 및 PDF 다운로드
-
-2026-09-28 기준으로 장애·Fallback 중심의 통합 QA를 30개 묶음, **632개 시나리오**로 실행했습니다. 481개가 통과했고, 실패한 151개는 재현 조건과 원인을 결함으로 기록했습니다. 실패 사례에는 부분 실패 경고 누락, 장애 시 크레딧 환불 누락, 저장 리포트 표시 오류 등이 포함됩니다.
-
-확인된 결함과 미검증 범위는 별도의 QA 문서에 기록합니다.
-
-- [Verification](verification.md)
-- [Findings](findings.md)
-- [QA Progress](../tests/QA_PROGRESS_2026-09-28.md)
 
 ---
 
